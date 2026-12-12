@@ -122,9 +122,9 @@ excluded at source (audio removed for speaker disfluency). See
 ## Pipeline
 
 Pass explicit, generation-matched `--corpus-dir` and `--checkpoint-dir` paths so
-training, assimilation, and evaluation read the same corpus generation (the CLI
-defaults still point at legacy `corpora_clean/` / `checkpoints/` for backwards test
-compatibility):
+training, assimilation, and evaluation read the same corpus generation (CLI and
+`Makefile` defaults point at `rebuild_2026-12/corpora_clean_v7` and
+`checkpoints_v7`):
 
 ```bash
 # 1. Build v7 corpora with turkic_transliteration@9fda6bcc (requires HF_TOKEN for OSCAR-2301)
@@ -302,8 +302,8 @@ slices, and find the branch signal collapse when character order is shuffled.
 | Flag | Description | Default |
 |------|-------------|---------|
 | `--lang` | Language code (`tr`, `az`, `kk`, `ky`, `uz`, `ug`, `fi`, `ru`) | Required |
-| `--corpus-dir` | Directory holding cleaned `oscar_{lang}_ipa.txt` corpora (pass `rebuild_2026-12/corpora_clean_v7` for current `v7`) | `corpora_clean` |
-| `--checkpoint-dir` | Directory for `{lang}_best.pt`, `{lang}_vocab.json`, and `.runrecord.json` | `checkpoints` |
+| `--corpus-dir` | Directory holding cleaned `oscar_{lang}_ipa.txt` corpora | `rebuild_2026-12/corpora_clean_v7` |
+| `--checkpoint-dir` | Directory for `{lang}_best.pt`, `{lang}_vocab.json`, and `.runrecord.json` | `checkpoints_v7` |
 | `--from-checkpoint` | Source checkpoint for fine-tuning | None (from scratch) |
 | `--freeze-embed` | Freeze the embedding layer during fine-tuning | False |
 | `--epochs` | Maximum training epochs (early stopping `patience=1`) | 3 |
@@ -331,6 +331,7 @@ Single source of truth: the `EMBED_DIM` / `HIDDEN_DIM` / `NUM_LAYERS` /
   beside it (see *Reading the results*)
 - `results/ngram_excess_ce.csv` — trigram baseline
 - `results/validity_report.json` — validity battery outcome
+- `archive/runs/` — historical one-off 2026-02 / 2026-08 / 2026-09 training shell scripts, logs, and scratch outputs (see `archive/README.md`)
 
 ## Monitoring
 
