@@ -32,10 +32,10 @@
       "dropped_short": 0,
       "dropped_low_ipa": 45,
       "dropped_foreign_tokens": 5364,
-      "chars_replaced": 2778198,
+      "chars_replaced": 2778628,
       "lines_kept": 9098,
-      "chars_kept": 49099341,
-      "chars_written": 11653442
+      "chars_kept": 49098803,
+      "chars_written": 11653424
     },
     "kk": {
       "lines_in": 10000,
