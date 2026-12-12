@@ -27,9 +27,15 @@ be computed at all.
 CE. It matters for two separate reasons.
 
 It carries its own statistics, `r = -0.62, p = 0.004`, which do not match the
-draft's prose (`r = -.53, p = .016`). The figure was regenerated after the
-transcription corrections and the text was not, so the paper currently
-disagrees with itself and the prose is the stale half.
+draft's prose (`r = -.53, p = .016`). **Correction (2026-12-12):** an earlier
+version of this paragraph inferred that the figure was regenerated after the
+September 2026 `‹щ›` transcription corrections because its rounded statistics
+match the v5 correlation (`r = -0.6159, p = 0.0038`). That causal inference is
+chronologically untenable: the Slack upload timestamp recorded above is
+**2026-08-14 19:41**, weeks before the September `‹щ›` fix landed. Without the
+original plotting script or input CSV behind `F0BQEA45FNV-human-ce-FINAL.pdf`,
+the exact upstream matrix that produced its `r = -0.62, p = 0.004` remains
+unresolved; do not attribute it to the September correction.
 
 And it is a VECTOR pdf, so its twenty markers are real coordinates rather
 than pixels. Six mean ratings exist in no other file here -- Turkish and
