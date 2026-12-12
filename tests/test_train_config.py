@@ -10,6 +10,8 @@ from unittest.mock import patch
 import pytest
 
 from char_lstm.train import (
+    DEFAULT_CHECKPOINT_DIR,
+    DEFAULT_CORPUS_DIR,
     WANDB_MODES,
     ParsedArgs,
     TrainConfig,
@@ -325,8 +327,8 @@ def test_parse_args_basic() -> None:
     assert args.freeze_embed is False
     assert args.epochs == 3  # default
     assert args.lr == 1e-4  # default
-    assert args.corpus_dir == "corpora_clean"  # default
-    assert args.checkpoint_dir == "checkpoints"  # default
+    assert args.corpus_dir == DEFAULT_CORPUS_DIR
+    assert args.checkpoint_dir == DEFAULT_CHECKPOINT_DIR
 
 
 def test_parse_args_all_options() -> None:

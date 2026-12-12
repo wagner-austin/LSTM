@@ -15,6 +15,8 @@ import pytest
 
 from char_lstm.corpora import (
     CORPUS_TEMPLATE,
+    DEFAULT_CHECKPOINT_DIR,
+    DEFAULT_CORPUS_DIR,
     LANGS,
     PERCEPTION_LANGS,
     SNIPPET_TEMPLATE,
@@ -74,3 +76,29 @@ def test_the_trainers_language_table_matches_the_corpus_layout() -> None:
     from char_lstm.train import LANGUAGES
 
     assert set(LANGUAGES) == set(LANGS)
+
+
+def test_default_directories_point_at_current_v7_generation() -> None:
+    """Trainer and active scripts share the current v7 corpus/checkpoint defaults."""
+    from scripts.letter_rates import DEFAULT_CORPUS_DIR as RATES_CORPUS_DIR
+    from scripts.zero_shot_eval import (
+        DEFAULT_CHECKPOINT_DIR as EVAL_CHECKPOINT_DIR,
+    )
+    from scripts.zero_shot_eval import (
+        DEFAULT_CORPUS_DIR as EVAL_CORPUS_DIR,
+    )
+
+    from char_lstm.train import (
+        DEFAULT_CHECKPOINT_DIR as TRAIN_CHECKPOINT_DIR,
+    )
+    from char_lstm.train import (
+        DEFAULT_CORPUS_DIR as TRAIN_CORPUS_DIR,
+    )
+
+    assert Path("rebuild_2026-12/corpora_clean_v7") == DEFAULT_CORPUS_DIR
+    assert Path("checkpoints_v7") == DEFAULT_CHECKPOINT_DIR
+    assert Path(TRAIN_CORPUS_DIR) == DEFAULT_CORPUS_DIR
+    assert Path(TRAIN_CHECKPOINT_DIR) == DEFAULT_CHECKPOINT_DIR
+    assert EVAL_CORPUS_DIR == DEFAULT_CORPUS_DIR
+    assert EVAL_CHECKPOINT_DIR == DEFAULT_CHECKPOINT_DIR
+    assert RATES_CORPUS_DIR == DEFAULT_CORPUS_DIR

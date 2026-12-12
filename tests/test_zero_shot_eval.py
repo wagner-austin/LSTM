@@ -494,8 +494,8 @@ def _cli_argv(args: EvalArgs, oov_mode: str, n_boot: int) -> list[str]:
     """Test helper: the command line naming every directory ``args`` built.
 
     Each directory is passed, the corpora included: a flag left to its
-    default reads the workstation's untracked ``corpora_clean/``, which a
-    clean checkout does not have.
+    default reads the workstation's untracked ``rebuild_2026-12/corpora_clean_v7/``,
+    which a clean checkout does not have.
 
     Args:
         args: Directories from :func:`_setup_eval_dirs`.

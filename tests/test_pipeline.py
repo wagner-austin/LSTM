@@ -27,7 +27,7 @@ from scripts.zero_shot_eval import EvalArgs, load_assimilation_map
 from scripts.zero_shot_eval import run as eval_run
 
 from char_lstm import train as train_module
-from char_lstm.corpora import CORPUS_TEMPLATE
+from char_lstm.corpora import CORPUS_TEMPLATE, DEFAULT_CHECKPOINT_DIR
 from char_lstm.data import UNK, load_vocab_json, save_vocab_json
 
 
@@ -94,7 +94,7 @@ def test_train_eval_pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     )
     train_module.main()
 
-    checkpoint_dir = tmp_path / "checkpoints"
+    checkpoint_dir = tmp_path / DEFAULT_CHECKPOINT_DIR
     vocab_path = checkpoint_dir / "az_vocab.json"
     stoi, _itos, vocab_size, _unk = load_vocab_json(vocab_path)
     # Corpus contract: training vocab is exactly the cleaned corpus chars + UNK.
