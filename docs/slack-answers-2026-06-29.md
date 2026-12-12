@@ -1,5 +1,20 @@
 # Answers to the Tu+/SCiL Slack questions (2026-06-29)
 
+> **Archived correspondence snapshot (2026-06-29; errata added 2026-12-12).**
+> The Q&A below preserves what was answered on 2026-06-29 and contains details
+> that have since changed or were stated imprecisely at the time:
+> - **Finnish target passages (Q1):** added 2026-06-30 and native-speaker
+>   reviewed 2026-08-12 (`docs/finnish-translation-review-2026-08-12.md`).
+> - **Section parsing & diagonals (Q2–Q4):** `scripts/zero_shot_eval.py` parses
+>   numbered sections (20 passages for six languages, **19 for Uzbek** because
+>   TEXT 2 passage 5 was withdrawn at source) rather than concatenating raw text,
+>   pools section losses over the shared support mask, and subtracts the target's
+>   own native CE computed on that **same** mask — so all seven observed
+>   diagonals (`az→az`, etc.) are identically `0.0`.
+> - **Corpus pipeline & paths (Q8–Q9):** corpus construction uses `lid218e`
+>   (not `lid.176`); current corpus lineage and paths live in `CORPORA.md` and
+>   `README.md`; personal wiki pages live under `~/PROJECTS/wiki/personal/pages/`.
+
 Each section answers one of Moldir / Shiva's questions. Citations point at the wiki at `~/PROJECTS/wiki/pages/`, which carries the primary-source-backed analysis. Quotes from papers are verbatim from the cited page numbers.
 
 ---

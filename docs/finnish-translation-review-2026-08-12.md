@@ -52,6 +52,12 @@ so a structural parse yields 18 sections instead of 20. All content is
 present. Regeneration from that file must restore the breaks by hand and
 verify against `data/perception/perception_uz.txt`'s section structure.
 
+**Status update (2026-08-15, noted 2026-12-12):** `data/perception_sources/source_uz.txt`
+was updated on 2026-08-15 to place TEXT 2's marker `1` on its own line after
+`Shamollash` (see `data/perception_sources/manifest.json`), yielding the exact
+19 passages listeners heard while preserving the intentional withdrawal of
+TEXT 2 passage 5 for speaker disfluency.
+
 
 ## Native-speaker review (2026-08-12, same day)
 

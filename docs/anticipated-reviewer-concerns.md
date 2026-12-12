@@ -1,6 +1,14 @@
 # Anticipated reviewer concerns + responses
 
-Drafted without the actual reviewer text in hand. These are the methodology vulnerabilities a careful Tu+ / SCiL / NeurIPS reviewer is most likely to surface, each paired with a defensible response grounded in the wiki at `~/PROJECTS/wiki/pages/`. When you have the actual reviewer text, cross-check against this list and use the relevant subset.
+> **Status note (2026-12-12):** Drafted against the earlier NeurIPS/SCiL/Tu+
+> framing. Two archived-paper limitations below have since been superseded in
+> this repository: **R2** (both directions are now scored in the 7×7 zero-shot
+> matrix) and **R9** (Finnish target passages were added 2026-06-30 and
+> native-reviewed 2026-08-12; see `docs/finnish-translation-review-2026-08-12.md`).
+> Keep the archived-paper answers separate from the current directional
+> zero-shot pipeline (`README.md`, `CORPORA.md`).
+
+Drafted without the actual reviewer text in hand. These are the methodology vulnerabilities a careful Tu+ / SCiL / NeurIPS reviewer is most likely to surface, each paired with a defensible response grounded in the wiki at `~/PROJECTS/wiki/personal/pages/`. When you have the actual reviewer text, cross-check against this list and use the relevant subset.
 
 ---
 
@@ -38,8 +46,8 @@ Drafted without the actual reviewer text in hand. These are the methodology vuln
 
 **Response:** Per [[character-level-language-modeling]] and [[hochreiter-schmidhuber-1997-lstm]]:
 
-- **Compute budget.** The 7 corpora are ~10.2M chars each. LSTM ~947K params trains to convergence on each within reasonable budget; equivalently capable Transformer ~50M+ params requires more data to be data-efficient.
-- **Tokenization confound.** Subword tokenizers reintroduce a vocab-size + segmentation choice that varies by language (per [[toraman-yilmaz-2022-turkish-mi]], [[kaya-tantug-2024-turkish-tokenization-granularity]], [[bayram-fincan-2025-turkish-tokenization-standards]]). Character-level on IPA puts all 7 languages in the same character vocabulary — a strict comparability requirement for cross-language CE.
+- **Compute and data scale.** The trainer caps each language at 10,000,000 characters (7M train / 1.5M val / 1.5M test). A ~0.94M-parameter 2-layer LSTM trains cleanly to convergence at this scale without heavy regularization or pretraining; a matched-scale or larger Transformer comparison is named as future work.
+- **Tokenization confound.** Subword tokenizers reintroduce a vocab-size + segmentation choice that varies by language (per [[toraman-yilmaz-2022-turkish-mi]], [[kaya-tantug-2024-turkish-tokenization-granularity]], [[bayram-fincan-2025-turkish-tokenization-standards]]). Character-level modeling over harmonized broad IPA avoids subword segmentation; each model has its own language-specific IPA character vocabulary (31–42 symbols on post-v3 cleaned corpora), and `skip` mode scores all listeners on the shared attested support mask.
 - **Mirea & Bicknell 2019** explicitly find that feature-naive LSTMs outperform feature-aware LSTMs on phonotactic learning. Char-level LSTM on IPA is the feature-naive design they validate.
 
 **Future work:** Transformer-based replication is named as future work [@baidildinova-wagner-2024-neurips, p. 5].
@@ -50,9 +58,9 @@ Drafted without the actual reviewer text in hand. These are the methodology vuln
 
 **Response:** Per [[arnett-bergen-2024-morphologically-complex-lms]], Arnett & Bergen 2024 find that for fair cross-language LM comparison, dataset size should be normalized by **byte-premium** (different scripts encode the same linguistic content with different byte counts). Cyrillic Kazakh uses more bytes per character than Latin Turkish.
 
-**Defense:** the paper equalizes corpora to **character count**, not byte count. Since all 7 corpora are character-level over IPA after transliteration, every character is one phoneme regardless of source script — so character-equalization IS a byte-equivalent equalization at the model-input level. The byte-premium critique applies to comparisons at the *byte* level; the IPA-transliteration step (per [[turkic-deterministic-transliteration-pipeline]]) moves the comparison to the *phoneme* level, where character-equalization is appropriate.
+**Defense:** the paper equalizes corpora by **Unicode codepoint count on broad IPA** rather than by raw source-script UTF-8 bytes, and caps training input at 10,000,000 codepoints per language (`train.py`). Because all languages are first mapped from three orthographies (Latin, Cyrillic, Arabic) into broad IPA, source-script UTF-8 byte inflation is removed before the model sees the text. Note the exact unit: this controls IPA codepoints (not raw bytes, and not strict 1-to-1 phonemes, since affricates such as `t͡s` and long segments such as `ʃː` span multiple codepoints), and `skip`-mode masking ensures all listeners are evaluated on identical character positions.
 
-**For the camera-ready:** add a short methodology footnote explaining "corpora equalized to character count at the IPA-normalized level; this is byte-premium-equivalent because transliteration moves the input to a single character vocabulary across all languages."
+**For the camera-ready:** state accurately that corpora are equalized by IPA codepoint count (capped at 10M codepoints in training) rather than raw source-script bytes, removing cross-script UTF-8 byte-premium confounds while noting that multi-codepoint IPA segments (affricates, length marks) remain multi-codepoint tokens.
 
 ---
 

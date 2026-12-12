@@ -1,5 +1,32 @@
 # Finnish added to the excess-CE matrix — findings (2026-07-01)
 
+> **Historical run snapshot (2026-07-01; errata & status update 2026-12-12).**
+> This document records the initial 2026-07-01 Finnish-target evaluation on the
+> February 2026 (`corpora_clean_2026-02`) models. Note five corrections to the
+> dated prose below:
+> 1. **Native Finnish review (Follow-up #1):** completed 2026-08-12; seven edits
+>    were applied to `data/perception/perception_fi_source.txt` and IPA was
+>    regenerated (`docs/finnish-translation-review-2026-08-12.md`).
+> 2. **Numeric tolerance vs byte identity:** the `1e-9` comparison verified
+>    numerical agreement on the 42 pre-existing rows of that 2026-07-01 run, not
+>    byte-for-byte file equality; subsequent commits updated
+>    `results/zero_shot_excess_ce_skip.csv`, so the table below describes the
+>    2026-07-01 run rather than the later regenerated CSVs.
+> 3. **Band comparison & CI widths:** the band-top statement holds against the
+>    highest Turkic→Finnish score (`2.602`, with `ky→az = 2.66` above it), not
+>    that every Turkic→Finnish cell exceeds every within-family cell. The CI
+>    widths in the table below (`[1.977, 2.125]` = `0.148` to `[2.251, 2.504]` =
+>    `0.253`) span `0.15–0.25`, not `0.11–0.16`.
+> 4. **Shared-mask explanation (`n = 3228`):** the Finnish *listener* model was
+>    already present in the 7-listener set before 2026-06-30, so adding Finnish
+>    *target* passages did not alter the listener vocabulary intersection; `3228`
+>    is simply the count of scored next-character positions in `perception_fi.txt`
+>    under that mask.
+> 5. **Archived tooling notes:** `scripts/clean_corpus.py` was later moved into
+>    `turkic-translit` (`turkic-clean-corpus`), and the July/August scratch
+>    validity and Panphon notes below are historical records, not current open
+>    tasks.
+
 ## What changed
 
 `data/perception/perception_fi.txt` was added on 2026-06-30 (20 parallel B2 passages, IPA-transliterated via `turkic_translit.core.to_ipa` with `fi_ipa.rules`). The zero-shot eval pipeline was rerun; the results in `results/zero_shot_excess_ce_{skip,unk,assimilate}.csv` now hold a full 7 × 7 matrix (49 rows) rather than the previous 7 × 6 + 1 (43 rows including header).
