@@ -14,7 +14,8 @@ to benchmark the headline measurement, not the OOV sensitivity analyses.
 Usage::
 
     poetry run python -m scripts.ngram_baseline \\
-        --corpus-dir corpora_clean \\
+        --corpus-dir rebuild_2026-12/corpora_clean_v7 \\
+        --checkpoint-dir checkpoints_v7 \\
         --snippet-dir data/perception_clean \\
         --output-csv results/ngram_excess_ce.csv
 
@@ -30,6 +31,12 @@ from pathlib import Path
 from typing import TypedDict
 
 from char_lstm.corpora import CORPUS_TEMPLATE, LANGS
+from char_lstm.corpora import (
+    DEFAULT_CHECKPOINT_DIR as DEFAULT_CHECKPOINT_DIR,
+)
+from char_lstm.corpora import (
+    DEFAULT_CORPUS_DIR as DEFAULT_CORPUS_DIR,
+)
 from char_lstm.data import load_vocab_json
 from scripts.zero_shot_bootstrap import SectionScore, bootstrap_excess, ce_from_scores
 from scripts.zero_shot_eval import (
@@ -41,8 +48,6 @@ from scripts.zero_shot_eval import (
     snippet_path,
 )
 
-DEFAULT_CORPUS_DIR = Path("corpora_clean")
-DEFAULT_CHECKPOINT_DIR = Path("checkpoints")
 DEFAULT_SNIPPET_DIR = Path("data/perception_clean")
 DEFAULT_OUTPUT_CSV = Path("results/ngram_excess_ce.csv")
 DEFAULT_MAX_TRAIN_CHARS = 4_000_000

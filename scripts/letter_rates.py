@@ -23,8 +23,8 @@ sorted.
 
 Usage::
 
-    poetry run python -m scripts.letter_rates --corpus-dir corpora_clean
-    poetry run python -m scripts.letter_rates --corpus-dir corpora_clean --check
+    poetry run python -m scripts.letter_rates --corpus-dir rebuild_2026-12/corpora_clean_v7
+    poetry run python -m scripts.letter_rates --corpus-dir rebuild_2026-12/corpora_clean_v7 --check
 """
 
 from __future__ import annotations
@@ -46,10 +46,12 @@ from platform_core.json_utils import (
     require_str,
 )
 
+from char_lstm.corpora import (
+    DEFAULT_CORPUS_DIR as DEFAULT_CORPUS_DIR,
+)
 from char_lstm.corpora import PERCEPTION_LANGS, corpus_file
 from char_lstm.training_record import corpus_label
 
-DEFAULT_CORPUS_DIR = Path("corpora_clean")
 DEFAULT_PROFILE = Path("data") / "training_letter_rates.json"
 
 

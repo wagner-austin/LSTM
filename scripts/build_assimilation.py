@@ -21,7 +21,7 @@ mapped: they remain OOV at eval time.
 Usage::
 
     poetry run python -m scripts.build_assimilation \\
-        --checkpoint-dir checkpoints \\
+        --checkpoint-dir checkpoints_v7 \\
         --snippet-dir data/perception_clean \\
         --output-csv data/assimilation.csv
 
@@ -36,10 +36,12 @@ from collections import Counter
 from pathlib import Path
 from typing import IO, TypedDict
 
+from char_lstm.corpora import (
+    DEFAULT_CHECKPOINT_DIR as DEFAULT_CHECKPOINT_DIR,
+)
 from char_lstm.corpora import LANGS
 from char_lstm.data import load_vocab_json
 
-DEFAULT_CHECKPOINT_DIR = Path("checkpoints")
 DEFAULT_SNIPPET_DIR = Path("data/perception_clean")
 DEFAULT_OUTPUT_CSV = Path("data/assimilation.csv")
 DEFAULT_SNIPPET_TEMPLATE = "perception_{lang}.txt"

@@ -53,7 +53,16 @@ from torch import Tensor
 from torch.nn import functional
 
 from char_lstm._types import _get_torch_load
-from char_lstm.corpora import CORPUS_TEMPLATE, LANGS
+from char_lstm.corpora import (
+    CORPUS_TEMPLATE,
+    LANGS,
+)
+from char_lstm.corpora import (
+    DEFAULT_CHECKPOINT_DIR as DEFAULT_CHECKPOINT_DIR,
+)
+from char_lstm.corpora import (
+    DEFAULT_CORPUS_DIR as DEFAULT_CORPUS_DIR,
+)
 from char_lstm.data import encode, load_vocab_json
 from char_lstm.model import CharLSTM
 from char_lstm.provenance import scoring_fingerprint, write_run_record
@@ -88,14 +97,12 @@ different treatments of unfamiliar characters, and comparing across them is
 a thing someone may legitimately want to do.
 """
 
-DEFAULT_CHECKPOINT_DIR = Path("checkpoints")
 DEFAULT_SNIPPET_DIR = Path("data/perception_clean")
 DEFAULT_OUTPUT_CSV = Path("results/zero_shot_excess_ce.csv")
 DEFAULT_SNIPPET_TEMPLATE = "perception_{lang}.txt"
 DEFAULT_ASSIMILATION_CSV = Path("data/assimilation.csv")
 DEFAULT_N_BOOT = 2000
 DEFAULT_SEED = 0
-DEFAULT_CORPUS_DIR = Path("corpora_clean")
 
 # A character counts as attested for a listener when its training corpus
 # contains it at least this many times. Real phonemes of a training

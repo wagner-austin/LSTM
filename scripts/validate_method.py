@@ -26,8 +26,8 @@ LSTM eval's ``skip`` mode. Exit code is 0 only if every check passes.
 Usage::
 
     poetry run python -m scripts.validate_method \\
-        --checkpoint-dir checkpoints \\
-        --corpus-dir corpora_clean \\
+        --checkpoint-dir checkpoints_v7 \\
+        --corpus-dir rebuild_2026-12/corpora_clean_v7 \\
         --snippet-dir data/perception_clean
 
 """
@@ -41,6 +41,12 @@ from pathlib import Path
 from typing import TypedDict
 
 from char_lstm.corpora import CORPUS_TEMPLATE
+from char_lstm.corpora import (
+    DEFAULT_CHECKPOINT_DIR as DEFAULT_CHECKPOINT_DIR,
+)
+from char_lstm.corpora import (
+    DEFAULT_CORPUS_DIR as DEFAULT_CORPUS_DIR,
+)
 from scripts.zero_shot_bootstrap import ce_from_scores
 from scripts.zero_shot_eval import (
     DEFAULT_SNIPPET_TEMPLATE,
@@ -54,8 +60,6 @@ from scripts.zero_shot_eval import (
     snippet_path,
 )
 
-DEFAULT_CHECKPOINT_DIR = Path("checkpoints")
-DEFAULT_CORPUS_DIR = Path("corpora_clean")
 DEFAULT_SNIPPET_DIR = Path("data/perception_clean")
 DEFAULT_OUTPUT_JSON = Path("results/validity_report.json")
 DEFAULT_SEED = 1
