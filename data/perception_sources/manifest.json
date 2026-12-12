@@ -13,6 +13,6 @@
   "notes": [
     "All six Turkic sources are present. Finnish needs no entry here; its source is data/perception/perception_fi_source.txt.",
     "Extraction: each docx's word/document.xml paragraphs, in order, one line per paragraph, no edits. The .docx originals are kept beside the extractions so the extraction itself is checkable.",
-    "Not yet used for regeneration. The perception files in data/perception/ remain the 0.3.x-era outputs the current results were computed on; regenerating them belongs to the full pipeline re-run (rules 0.5.1, corpora rebuild, retrain), so that train and eval move together rather than creating a third mixed state."
+    "Historical regeneration sequence: (1) 2026-08-12: kk, ky, and uz were regenerated from these sources with turkic-translit 0.5.1 (with source_uz.txt's TEXT2 marker 1 restored on its own line on 2026-08-15); (2) 2026-12-12: all six Turkic sources plus perception_fi_source.txt were regenerated structure-verbatim with turkic-translit 0.5.13 (commit d38b21bc46109dee266305b2a77cf84d2585d5da) into data/perception/ and harmonised via turkic-clean-corpus --harmonize-dir into data/perception_clean/. See data/perception/manifest.json for exact rule, fold, and output SHA-256 digests."
   ]
 }
