@@ -1,0 +1,23 @@
+{
+  "driver": "oscar",
+  "filter_language": "uzn",
+  "language": "uz",
+  "language_identification": {
+    "model_id": "lid218e",
+    "script_aware": true,
+    "threshold": 0.95,
+    "weights_bytes": 1176355829,
+    "weights_path": "/home/corvis/PROJECTS/turkic_transliteration/src/turkic_translit/lid218e.bin"
+  },
+  "license": "CC0-1.0",
+  "lines_seen": 7903,
+  "lines_written": 7708,
+  "normalization": {
+    "folds_sha256": "15cbedbab3d6cb96e6f92f3faf2e9eaf097b008450b0948f7a7a8a4d42084ef4",
+    "format_category": "Cf",
+    "unicode_version": "15.1.0"
+  },
+  "output_path": "rebuild_2026-12/orthographic_v7/uz.txt",
+  "output_sha256": "13417eec6794d3eeb978cbe912e8993ccded6622cbdf31057971d71e5e6e9e1e",
+  "source_id": "oscar-2301"
+}
