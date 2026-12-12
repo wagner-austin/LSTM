@@ -18,20 +18,25 @@ signal existed.
 | `rebuild_2026-09/corpora_clean_v4/` | 11,658,775 | Uzbek | **superseded** (seven languages; `‹щ› → ʃː` fixed; staged on HPC3) |
 | `rebuild_2026-09/corpora_clean_v5/` | 11,658,775 | Uzbek | **superseded** (eight languages, mixed raw provenance) |
 | `rebuild_2026-09/corpora_clean_v6/` | 11,658,775 | Uzbek | **superseded** (eight languages, 2026-09-03 Windows CRLF build under pre-`0.5.10` rules) |
-| `rebuild_2026-12/corpora_clean_v7/` | **11,658,775** | **Uzbek** | **CURRENT** (eight languages, 2026-12-12 Unix LF build under `turkic-translit 0.5.13`) |
+| `rebuild_2026-12/corpora_clean_v7/` | **11,658,775** | **Uzbek** | **CURRENT** (eight languages, 2026-12-12 Unix LF build; rules `0.5.13` / `d38b21bc`, cleaner `9fda6bcc`) |
 
-## v7 rebuilds all eight end-to-end under `turkic-translit 0.5.13`
+## v7 rebuilds all eight end-to-end under `turkic-translit 0.5.13` + cleaner `9fda6bcc`
 
-Built 2026-12-12 on Linux with `turkic-translit 0.5.13` (commit
-`d38b21bc46109dee266305b2a77cf84d2585d5da`, `folds_sha256`
+Built 2026-12-12 on Linux with `turkic_transliteration` (rules & transliteration
+at `v0.5.13` commit `d38b21bc46109dee266305b2a77cf84d2585d5da`, cleaner inventory
+escape fix at `3c0d07c9ae95f49c7b08f2ec7e51a07bcc79c4ad` / tested HEAD
+`9fda6bcccd5720483772e05c7c6f6cdd7b13c2fc`, `folds_sha256`
 `15cbedbab3d6cb96e6f92f3faf2e9eaf097b008450b0948f7a7a8a4d42084ef4`,
 `symbol_map` `9a3b98c8e1fd3e31ca4e653ec7557073324ddc2e189f184f949d0fbeeca8324d`).
-Every language was freshly streamed from OSCAR-2301 (`--max-lines 10000`,
-`--lid-model lid218e --lid-threshold 0.95`), transliterated with
-`turkic-translit translit --out-ipa` (writing a verified `TransliterationRecord`
-beside every raw IPA file), and cleaned together via `turkic-clean-corpus`. All
-download, transliteration, and cleaning manifests plus `SHA256SUMS.txt` are
-tracked under `rebuild_2026-12/`.
+Note: plain PyPI `turkic-translit==0.5.13` predates `3c0d07c9`'s Finnish
+`inventory.py` backslash-escape fix; install the pinned commit
+`git+https://github.com/wagner-austin/turkic_transliteration.git@9fda6bcccd5720483772e05c7c6f6cdd7b13c2fc`
+to reproduce `v7` cleaning exactly. Every language was freshly streamed from
+OSCAR-2301 (`--max-lines 10000`, `--lid-model lid218e --lid-threshold 0.95`),
+transliterated with `turkic-translit translit --out-ipa` (writing a verified
+`TransliterationRecord` beside every raw IPA file), and cleaned together via
+`turkic-clean-corpus`. All download, transliteration, and cleaning manifests
+plus `SHA256SUMS.txt` are tracked under `rebuild_2026-12/`.
 
 **Important: no LSTM models have been retrained on `v7` yet.** Every evaluation
 CSV currently in `results/` (`v6_full_skip.csv`, `v5_full_skip.csv`,
@@ -47,34 +52,37 @@ truncation yields a shared upper ceiling rather than identical file lengths
 files exceed `10,000,000` codepoints, so `char_lstm/train.py`'s `10,000,000`-codepoint
 slice gives equal training input length across all eight languages.
 
-| lang | lines_kept | chars_kept | chars_written | lines_written | distinct (+unk) | v7 SHA-256 (LF, first 12) | vs v6 (Windows CRLF) |
+| lang | lines_kept | chars_kept | chars_written | lines_written | distinct (+unk) | v7 SHA-256 (LF, first 12) | vs v6 / HPC3 v4 (Windows CRLF) |
 |---|---:|---:|---:|---:|---:|---|---|
-| `az` | 8,474 | 39,304,668 | 11,654,146 | 2,648 | 33 (34) | `d54805af13c5` | **content-identical** (CRLF = `e3dbdaa758d2` = v6) |
-| `fi` | 9,098 | 49,099,341 | 11,653,442 | 2,282 | 30 (31) | `a31a5f46382c` | **content-identical** (CRLF = `643c14c25674` = v6) |
+| `az` | 8,474 | 39,304,668 | 11,654,146 | 2,648 | 33 (34) | `d54805af13c5` | **matches HPC3 v4 full 64-hex** (`e3dbdaa758d2…`) & v6 12-hex prefix + counts under CRLF |
+| `fi` | 9,098 | 49,098,803 | 11,653,424 | 2,282 | 29 (30) | `016976f163c7` | **improved** (raw CRLF matches v6 full 64-hex; `3c0d07c9` strips 13 stray `\` from `fi_ipa.rules` `\'`) |
 | `kk` | 8,510 | 43,408,009 | 11,637,399 | 2,389 | 40 (41) | `45cc30f42ca2` | **improved** (`v0.5.12` legacy-font folds `ќ/ѓ/њ/ӊ` + `v0.5.10` `ѳ → f`) |
-| `ky` | 8,663 | 35,581,501 | 11,654,991 | 3,032 | 39 (40) | `7919afc0aec1` | **improved** (raw CRLF = v6; cleaned adds `v0.5.10` `ѳ → f`) |
-| `ru` | 9,602 | 67,483,708 | 11,643,440 | 1,679 | 30 (31) | `a23ecc9a085b` | **improved** (raw CRLF = v6; cleaned adds `v0.5.10` pre-1918 rules, +1,279 tokens) |
-| `tr` | 9,586 | 47,975,541 | 11,553,129 | 2,266 | 30 (31) | `a8e1730faed1` | **content-identical** (CRLF = `a73ad5009674` = v6) |
-| `ug` | 8,278 | 41,386,767 | 11,654,491 | 2,282 | 35 (36) | `aaed90fe6ad0` | **content-identical** (CRLF = `63cd9a8dda95` = v6) |
-| `uz` | 3,154 | 11,658,775 | 11,658,775 | 3,154 | 32 (33) | `58d95a967698` | **content-identical** (CRLF = `35d3d502ffde` = v6) |
+| `ky` | 8,663 | 35,581,501 | 11,654,991 | 3,032 | 39 (40) | `7919afc0aec1` | **improved** (raw CRLF matches v6 full 64-hex; cleaned adds `v0.5.10` `ѳ → f`) |
+| `ru` | 9,602 | 67,483,708 | 11,643,440 | 1,679 | 30 (31) | `a23ecc9a085b` | **improved** (raw CRLF matches v6 full 64-hex; cleaned adds `v0.5.10` pre-1918 rules, +1,279 tokens) |
+| `tr` | 9,586 | 47,975,541 | 11,553,129 | 2,266 | 30 (31) | `a8e1730faed1` | **matches v6 12-hex prefix (`a73ad5009674`) + manifest counts** under CRLF (no surviving v6 `tr` bytes for full-64 check) |
+| `ug` | 8,278 | 41,386,767 | 11,654,491 | 2,282 | 35 (36) | `aaed90fe6ad0` | **matches HPC3 v4 full 64-hex** (`63cd9a8dda95…`) & v6 12-hex prefix + counts under CRLF |
+| `uz` | 3,154 | 11,658,775 | 11,658,775 | 3,154 | 32 (33) | `58d95a967698` | **matches HPC3 v4 full 64-hex** (`35d3d502ffde…`) & v6 12-hex prefix + counts under CRLF |
 
 - **End-to-end verification:** 7 of 8 orthographic OSCAR-2301 downloads (`az`,
-  `fi`, `ky`, `ru`, `tr`, `ug`, `uz`) match `v6`'s recorded `output_sha256` bit
-  for bit once converted from Unix LF (`\n`) to Windows CRLF (`\r\n`), and 5 of
-  8 cleaned corpora (`az`, `fi`, `tr`, `ug`, `uz`) match `v6`'s cleaned digests
-  bit for bit under CRLF. `kk`'s orthographic pull reflects `v0.5.12` Kazakh
-  legacy-font folding (`10,000 / 10,019` seen vs `10,000 / 10,020` in `v6`).
-- **Purity & known minor quirk:** Zero residue outside `harmonized_emitted`,
-  zero soft hyphens, zero stranded okina, zero Arabic presentation forms, zero
-  digits, and zero `ɕ` in all seven non-Russian languages (`ru` intentionally
-  retains palatalized `ɕː`). `oscar_fi_ipa.txt` contains 13 occurrences of `\`
-  (`U+005C`, 0.0001%, identical to `v6`, well below `MIN_ATTESTED = 100`)
-  because `fi_ipa.rules` line 99 uses the ICU escape `\' > ʔ ;`.
+  `fi`, `ky`, `ru`, `tr`, `ug`, `uz`) match `v6`'s recorded full 64-hex
+  `output_sha256` once converted from Unix LF (`\n`) to Windows CRLF (`\r\n`).
+  On the cleaned side under LF→CRLF, `az`, `ug`, and `uz` match surviving HPC3
+  `v4` files on full 64-hex SHA-256 (and `v6`'s 12-hex RunRecord labels), while
+  `tr` matches `v6`'s 12-hex label and manifest counts (supporting evidence, as
+  the original Windows `v6` cleaned files were lost before full 64-hex hashes
+  were archived). `kk`'s orthographic pull reflects `v0.5.12` Kazakh legacy-font
+  folding (`10,000 / 10,019` seen vs `10,000 / 10,020` in `v6`), and `fi` now
+  drops the 13 stray backslashes that `v6` admitted before `3c0d07c9`.
+- **Purity (all 8 corpora):** Zero residue outside `harmonized_emitted`, zero
+  punctuation (including zero literal backslashes), zero soft hyphens, zero
+  stranded okina, zero Arabic presentation forms, zero digits, and **zero `ɕ`
+  across all eight languages** (`ru_ipa.rules` line 159 emits `ʃʲː`, not `ɕː`).
 - **Perception snippets & letter rates:** All seven `data/perception/` and
   `data/perception_clean/` files were regenerated structure-verbatim with
-  `turkic-translit 0.5.13` (fixing the remaining 0.5.1 Uzbek `yoʻ`/`ba’zi` seam
-  bugs and Kazakh `я` ASCII-`a` bugs), and `data/training_letter_rates.json`
-  profiles `rebuild_2026-12/corpora_clean_v7/`.
+  `turkic-translit 0.5.13` (`d38b21bc`, rules identical to `9fda6bcc`; fixing
+  the remaining 0.5.1 Uzbek `yoʻ`/`ba’zi` seam bugs and Kazakh `я` ASCII-`a`
+  bugs), and `data/training_letter_rates.json` profiles
+  `rebuild_2026-12/corpora_clean_v7/`.
 
 ## Historical record: v6 rebuilt all eight from recorded downloads (2026-09-03)
 

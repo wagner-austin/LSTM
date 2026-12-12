@@ -22,8 +22,9 @@ number.** Seven generations of cleaned corpora are documented there and the
 directory names alone do not say which is current. The current clean,
 end-to-end provenance-verified generation is
 **`rebuild_2026-12/corpora_clean_v7/`** (built 2026-12-12 with
-`turkic-translit 0.5.13`, commit `d38b21bc46109dee266305b2a77cf84d2585d5da`,
-8 languages: 6 Turkic + Finnish + Russian). No LSTM checkpoints or evaluation
+`turkic_transliteration` rules at `v0.5.13` commit `d38b21bc` and cleaner
+inventory fix at `3c0d07c9` / tested HEAD `9fda6bcc`, 8 languages: 6 Turkic +
+Finnish + Russian). No LSTM checkpoints or evaluation
 matrices have been retrained on `v7` yet; always cite numbers from the arm that
 produced them (`v5`, `v6`, `v3`, or `2026-02`), never from a newer corpus whose
 models have not been trained.
@@ -100,7 +101,7 @@ to each language's harmonized emitted inventory (stripping foreign tokens, digit
 and punctuation to spaces), and truncated on whole-line boundaries to a shared
 ceiling of **11,658,775 characters** (set by Uzbek; per-language `chars_written`
 range from `11,553,129` for `tr` to `11,658,775` for `uz`). Cleaning yields
-**30–40 distinct characters per language** (31–41 vocabulary symbols including
+**29–40 distinct characters per language** (30–41 vocabulary symbols including
 `<unk>`). `char_lstm/train.py` reads the first **10,000,000 codepoints** of each
 cleaned corpus (all 8 files exceed 10M) and splits by character offset into
 70/15/15 (7M train / 1.5M val / 1.5M test).
@@ -126,7 +127,9 @@ defaults still point at legacy `corpora_clean/` / `checkpoints/` for backwards t
 compatibility):
 
 ```bash
-# 1. Build v7 corpora with turkic-translit==0.5.13 (requires HF_TOKEN for OSCAR-2301)
+# 1. Build v7 corpora with turkic_transliteration@9fda6bcc (requires HF_TOKEN for OSCAR-2301)
+#    Install pinned engine+cleaner commit (plain PyPI 0.5.13 predates the 3c0d07c9 fi escape fix):
+#    pip install "git+https://github.com/wagner-austin/turkic_transliteration.git@9fda6bcccd5720483772e05c7c6f6cdd7b13c2fc"
 #    Download (example for kk; repeat for az:azj fi:fin kk:kaz ky:kir ru:rus tr:tur ug:uig uz:uzn):
 turkic-download-corpus download --source oscar-2301 --lang kk \
     --out rebuild_2026-12/orthographic_v7/kk.txt --max-lines 10000 \
@@ -145,12 +148,21 @@ turkic-clean-corpus --harmonize-dir data/perception \
 poetry run python -m scripts.letter_rates \
     --corpus-dir rebuild_2026-12/corpora_clean_v7 --check
 
-# 3. Train base models on v7 (7 perception languages + optional ru control)
-for lang in tr az kk ky uz ug fi ru; do
+# 3. Train the 7 perception-matrix base models into checkpoints_v7/
+#    (Keep ru_best.pt in a separate directory such as checkpoints_v7_ru/ when
+#    running the standard 7x7 matrix: scripts/zero_shot_eval.py loads every
+#    available checkpoint in --checkpoint-dir and intersects all loaded listeners
+#    in skip mode; placing ru_best.pt alongside the 7 produces an optional 8x7
+#    listener-by-target matrix with Russian included in the shared skip mask.)
+for lang in tr az kk ky uz ug fi; do
     poetry run python -m char_lstm.train --lang "$lang" \
         --corpus-dir rebuild_2026-12/corpora_clean_v7 \
         --checkpoint-dir checkpoints_v7
 done
+# Optional Russian contact-control base (kept separate for 7x7 eval):
+poetry run python -m char_lstm.train --lang ru \
+    --corpus-dir rebuild_2026-12/corpora_clean_v7 \
+    --checkpoint-dir checkpoints_v7_ru
 
 # 4. Generate the OOV assimilation table from the trained vocabs + snippets
 poetry run python -m scripts.build_assimilation \
@@ -172,7 +184,8 @@ poetry run python -m scripts.zero_shot_eval --oov-mode assimilate \
 
 # 6. Character-trigram baseline & validity battery
 poetry run python -m scripts.ngram_baseline \
-    --corpus-dir rebuild_2026-12/corpora_clean_v7
+    --corpus-dir rebuild_2026-12/corpora_clean_v7 \
+    --checkpoint-dir checkpoints_v7
 poetry run python -m scripts.validate_method \
     --corpus-dir rebuild_2026-12/corpora_clean_v7 \
     --checkpoint-dir checkpoints_v7 --snippet-dir data/perception_clean
@@ -293,10 +306,10 @@ slices, and find the branch signal collapse when character order is shuffled.
 | `--checkpoint-dir` | Directory for `{lang}_best.pt`, `{lang}_vocab.json`, and `.runrecord.json` | `checkpoints` |
 | `--from-checkpoint` | Source checkpoint for fine-tuning | None (from scratch) |
 | `--freeze-embed` | Freeze the embedding layer during fine-tuning | False |
-| `--epochs` | Training epochs | 3 |
+| `--epochs` | Maximum training epochs (early stopping `patience=1`) | 3 |
 | `--lr` | Learning rate | 1e-4 |
 | `--seed` | Random seed | 1234 |
-| `--device` | `auto` / `cpu` / `cuda` (`auto` picks cuda when available) | `auto` |
+| `--device` | `auto` / `cpu` / `cuda` (`auto` picks cuda when available; `build_train_config` uses `batch_size=256` on CUDA and `64` on CPU) | `auto` |
 
 ## Model Architecture
 
