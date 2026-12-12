@@ -94,7 +94,7 @@ def test_the_profile_covers_every_perception_language_from_one_generation() -> N
     profiles = load_letter_rate_profile(PROFILE.read_text(encoding="utf-8"))
 
     assert tuple(p["lang"] for p in profiles) == PERCEPTION_LANGS
-    assert {p["corpus"].split(":")[0] for p in profiles} == {"corpora_clean"}
+    assert {p["corpus"].split(":")[0] for p in profiles} == {"corpora_clean_v7"}
 
 
 def test_a_convention_swap_is_detected() -> None:

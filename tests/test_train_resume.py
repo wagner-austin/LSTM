@@ -284,3 +284,57 @@ def test_a_resume_onto_the_device_it_trains_on_restores_the_rng(
     # The stream continues rather than restarts, which is the whole point of
     # restoring it -- and it is back on the CPU where torch keeps it.
     assert torch.equal(torch.get_rng_state(), expected)
+
+
+def test_resume_restores_cuda_rng_states_on_cpu_copy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When CUDA RNG states exist and CUDA is available, they restore via CPU tensors.
+
+    Covers the CUDA restore branch on CPU-only fleet nodes without needing a GPU
+    attached, verifying every tensor passed to ``set_rng_state_all`` is on CPU.
+    """
+    with torch.no_grad():
+        model = _TinyModel()
+    saved_cuda = torch.ByteTensor([1, 2, 3, 4])
+    payload: ResumePayload = {
+        "model_state": model.state_dict(),
+        "optimizer_state": torch.optim.Adam(model.parameters()).state_dict(),
+        "epoch": 2,
+        "global_step": 19,
+        "best_val_loss": 0.6,
+        "epochs_no_improve": 0,
+        "vocab_size": 99,
+        "rng_torch": torch.get_rng_state(),
+        "rng_cuda": [saved_cuda],
+        "rng_python_json": json.dumps(random.getstate()),
+    }
+    captured: list[list[torch.Tensor]] = []
+
+    def _fake_available() -> bool:
+        return True
+
+    def _fake_set_all(states: list[torch.Tensor]) -> None:
+        captured.append(states)
+
+    monkeypatch.setattr(torch.cuda, "is_available", _fake_available)
+    monkeypatch.setattr(torch.cuda, "set_rng_state_all", _fake_set_all)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "resume.pt"
+        torch.save(payload, str(path))
+        restored = _fresh_state()
+        start_epoch = load_resume_state(
+            path=path,
+            model=_TinyModel(),
+            optimizer=torch.optim.Adam(_TinyModel().parameters()),
+            device=torch.device("cpu"),
+            state=restored,
+            vocab_size=99,
+        )
+
+    assert start_epoch == 3
+    assert len(captured) == 1
+    assert len(captured[0]) == 1
+    assert captured[0][0].device.type == "cpu"
+    assert torch.equal(captured[0][0], saved_cuda)
