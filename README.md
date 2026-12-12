@@ -18,9 +18,15 @@ an unrelated language scoring the same way.
 ## Which corpus
 
 **[`CORPORA.md`](CORPORA.md) — read before training, evaluating, or citing a
-number.** Three generations of cleaned corpora live here and the directory
-names do not say which is current. It is
-`rebuild_2026-08/corpora_clean_v3/`; the other two are superseded.
+number.** Seven generations of cleaned corpora are documented there and the
+directory names alone do not say which is current. The current clean,
+end-to-end provenance-verified generation is
+**`rebuild_2026-12/corpora_clean_v7/`** (built 2026-12-12 with
+`turkic-translit 0.5.13`, commit `d38b21bc46109dee266305b2a77cf84d2585d5da`,
+8 languages: 6 Turkic + Finnish + Russian). No LSTM checkpoints or evaluation
+matrices have been retrained on `v7` yet; always cite numbers from the arm that
+produced them (`v5`, `v6`, `v3`, or `2026-02`), never from a newer corpus whose
+models have not been trained.
 
 ## Paper
 
@@ -54,32 +60,59 @@ make test    # pytest -n auto with branch coverage over src + scripts
 
 ## Languages
 
-| Code | Language    | Role / Branch       |
-|------|-------------|---------------------|
-| `tr` | Turkish     | Oghuz               |
-| `az` | Azerbaijani | Oghuz               |
-| `kk` | Kazakh      | Kipchak             |
-| `ky` | Kyrgyz      | Kipchak             |
-| `uz` | Uzbek       | Karluk              |
-| `ug` | Uyghur      | Karluk              |
-| `fi` | Finnish     | Uralic control (both listener and target as of 2026-06-30) |
+Eight languages have cleaned training corpora (`rebuild_2026-12/corpora_clean_v7/`);
+seven of them (the six Turkic languages plus Finnish) have parallel perception
+evaluation passages (`data/perception_clean/`). Russian is a non-Turkic contact
+training control with no human perception passages and therefore no row/column in
+the 7×7 perception evaluation matrix.
+
+| Code | Language    | Role / Branch                                           | Training | Perception eval |
+|------|-------------|---------------------------------------------------------|----------|-----------------|
+| `tr` | Turkish     | Oghuz                                                   | Yes      | Yes (20 passages) |
+| `az` | Azerbaijani | Oghuz                                                   | Yes      | Yes (20 passages) |
+| `kk` | Kazakh      | Kipchak                                                 | Yes      | Yes (20 passages) |
+| `ky` | Kyrgyz      | Kipchak                                                 | Yes      | Yes (20 passages) |
+| `uz` | Uzbek       | Karluk                                                  | Yes      | Yes (19 passages) |
+| `ug` | Uyghur      | Karluk                                                  | Yes      | Yes (20 passages) |
+| `fi` | Finnish     | Uralic control (listener and target as of 2026-06-30)   | Yes      | Yes (20 passages) |
+| `ru` | Russian     | Slavic contact control (added 2026-09-03)               | Yes      | No              |
 
 ## Data Layout
 
 | Path | Contents |
 |------|----------|
-| `corpora_raw/oscar_{lang}_ipa.txt` | Raw OSCAR IPA corpora (inputs to cleaning; never modified) |
-| `corpora_clean/oscar_{lang}_ipa.txt` | Cleaned corpora — what training reads |
-| `data/perception/perception_{lang}.txt` | Original perception snippets (Turkic set from Moldir; Finnish added 2026-06-30 by Austin from B2 orthography via `turkic_translit.core.to_ipa`); not modified after arrival |
-| `data/perception_clean/perception_{lang}.txt` | Snippets with the symbol map applied — what eval reads |
-| — (symbol map) | Ships inside turkic-translit as package data; each row cited. One copy, no fork here |
+| `rebuild_2026-12/orthographic_v7/{lang}.txt` + `.manifest.json` | OSCAR-2301 `lid218e` ($\ge 0.95$) filtered downloads (`.txt` gitignored; manifests tracked) |
+| `rebuild_2026-12/corpora_raw_v7/oscar_{lang}_ipa.txt` + `.manifest.json` | Raw IPA outputs + `TransliterationRecord` sidecars from `turkic-translit 0.5.13` (`.txt` gitignored; manifests tracked) |
+| `rebuild_2026-12/corpora_clean_v7/oscar_{lang}_ipa.txt` + `cleaning_manifest.json` | Current cleaned training corpora (`11,553,129`–`11,658,775` chars under the `11,658,775` Uzbek ceiling; `.txt` gitignored; manifest + `SHA256SUMS.txt` tracked) |
+| `data/perception_sources/source_{az,kk,ky,tr,ug,uz}.txt` + `*.docx` | Canonical orthographic sources for the six Turkic perception passage sets |
+| `data/perception/perception_fi_source.txt` | Canonical orthographic source for Finnish (native-speaker reviewed 2026-08-12) |
+| `data/perception/perception_{lang}.txt` | Raw IPA perception snippets regenerated structure-verbatim with `turkic-translit 0.5.13` (see `data/perception/manifest.json`) |
+| `data/perception_clean/perception_{lang}.txt` | Symbol-harmonized perception snippets (`turkic-clean-corpus --harmonize-dir`) — what eval reads |
+| `data/training_letter_rates.json` | Committed letter-rate profile over the seven perception languages' `corpora_clean_v7` corpora (checked by `scripts.letter_rates --check` and `tests/test_train_eval_consistency.py`) |
+| — (symbol map & folds) | Ship inside `turkic-translit` as package data; each row cited. One copy, no fork here |
 | `data/assimilation.csv` | Generated OOV substitution table (nearest-sound per listener) |
-| `results/` | Eval CSVs + validity report |
+| `results/` | Historical arm eval CSVs (`zero_shot_excess_ce_*.csv`, `v3_full_skip.csv`, `v5_full_skip.csv`, `v6_full_skip.csv`) + `human_mean_ratings.csv` + `validity_report.json` |
 
-The corpora are OSCAR text, language-ID filtered, deterministically
-transliterated to broad IPA, equalized to the smallest corpus (~10.2M chars),
-split 70/15/15 (train/val/test) by position. Cleaning collapses the raw
-vocabularies (554–1,313 symbols) to ~67–79 real IPA characters.
+For `v7` (`rebuild_2026-12/corpora_clean_v7/`), OSCAR-2301 text is `lid218e`-filtered
+at $p \ge 0.95$ (10,000 lines per language; Uzbek exhausts the stream at 7,708),
+deterministically transliterated to broad IPA with `turkic-translit 0.5.13`, cleaned
+to each language's harmonized emitted inventory (stripping foreign tokens, digits,
+and punctuation to spaces), and truncated on whole-line boundaries to a shared
+ceiling of **11,658,775 characters** (set by Uzbek; per-language `chars_written`
+range from `11,553,129` for `tr` to `11,658,775` for `uz`). Cleaning yields
+**30–40 distinct characters per language** (31–41 vocabulary symbols including
+`<unk>`). `char_lstm/train.py` reads the first **10,000,000 codepoints** of each
+cleaned corpus (all 8 files exceed 10M) and splits by character offset into
+70/15/15 (7M train / 1.5M val / 1.5M test).
+
+**Perception snippet punctuation policy:** `turkic-clean-corpus --harmonize-dir`
+applies only `symbol_map.csv` to `data/perception/` → `data/perception_clean/` and
+intentionally retains standard prose punctuation (`.`, `,`, `?`, `!`, `-`, `:`, `;`,
+`–`), whereas training cleaning strips punctuation to spaces. Zero stray orthographic
+quote/apostrophe/format artifacts (`U+02BB`, `U+2018`, `U+2019`, `U+00AD`) remain.
+Under `--oov-mode skip`, characters outside the shared attested listener vocabularies
+(including prose punctuation) are excluded as scored next-character targets, though
+they still enter model context as `<unk>`.
 
 Note: `perception_uz.txt` has 19 sections, not 20 — TEXT 2 passage 5 was
 excluded at source (audio removed for speaker disfluency). See
@@ -87,44 +120,76 @@ excluded at source (audio removed for speaker disfluency). See
 
 ## Pipeline
 
+Pass explicit, generation-matched `--corpus-dir` and `--checkpoint-dir` paths so
+training, assimilation, and evaluation read the same corpus generation (the CLI
+defaults still point at legacy `corpora_clean/` / `checkpoints/` for backwards test
+compatibility):
+
 ```bash
-# 1. Clean raw corpora -> corpora_clean/, and harmonize snippets
-#    -> data/perception_clean/. The cleaner ships with turkic-translit
-#    (>= 0.5.1) and uses its packaged, cited symbol map; run it from that
-#    project's environment. Verified byte-identical to the script that
-#    used to live here.
-turkic-clean-corpus --input-dir corpora_raw --output-dir corpora_clean
+# 1. Build v7 corpora with turkic-translit==0.5.13 (requires HF_TOKEN for OSCAR-2301)
+#    Download (example for kk; repeat for az:azj fi:fin kk:kaz ky:kir ru:rus tr:tur ug:uig uz:uzn):
+turkic-download-corpus download --source oscar-2301 --lang kk \
+    --out rebuild_2026-12/orthographic_v7/kk.txt --max-lines 10000 \
+    --filter-langid kaz --lid-model lid218e --lid-threshold 0.95
+#    Transliterate (writes mandatory TransliterationRecord .manifest.json sidecar):
+turkic-translit translit --lang kk \
+    --in rebuild_2026-12/orthographic_v7/kk.txt \
+    --out-ipa rebuild_2026-12/corpora_raw_v7/oscar_kk_ipa.txt
+#    Clean & equalize all 8 together, and harmonize perception snippets:
+turkic-clean-corpus --input-dir rebuild_2026-12/corpora_raw_v7 \
+    --output-dir rebuild_2026-12/corpora_clean_v7
 turkic-clean-corpus --harmonize-dir data/perception \
     --harmonize-output-dir data/perception_clean --pattern "perception_??.txt"
 
-# 2. Train the 7 base models on the cleaned corpora (zero-shot needs only these)
-make train-bases
+# 2. Verify committed letter-rate profile matches the cleaned corpora
+poetry run python -m scripts.letter_rates \
+    --corpus-dir rebuild_2026-12/corpora_clean_v7 --check
 
-# 3. Generate the OOV assimilation table from the trained vocabs + snippets
-poetry run python -m scripts.build_assimilation
+# 3. Train base models on v7 (7 perception languages + optional ru control)
+for lang in tr az kk ky uz ug fi ru; do
+    poetry run python -m char_lstm.train --lang "$lang" \
+        --corpus-dir rebuild_2026-12/corpora_clean_v7 \
+        --checkpoint-dir checkpoints_v7
+done
 
-# 4. Zero-shot eval, one CSV per OOV mode (skip is the headline metric)
+# 4. Generate the OOV assimilation table from the trained vocabs + snippets
+poetry run python -m scripts.build_assimilation \
+    --checkpoint-dir checkpoints_v7 --snippet-dir data/perception_clean
+
+# 5. Zero-shot eval, one CSV per OOV mode (skip is the headline metric)
 poetry run python -m scripts.zero_shot_eval --oov-mode skip \
-    --output-csv results/zero_shot_excess_ce_skip.csv
+    --corpus-dir rebuild_2026-12/corpora_clean_v7 \
+    --checkpoint-dir checkpoints_v7 --snippet-dir data/perception_clean \
+    --output-csv results/v7_full_skip.csv
 poetry run python -m scripts.zero_shot_eval --oov-mode unk \
-    --output-csv results/zero_shot_excess_ce_unk.csv
+    --corpus-dir rebuild_2026-12/corpora_clean_v7 \
+    --checkpoint-dir checkpoints_v7 --snippet-dir data/perception_clean \
+    --output-csv results/v7_full_unk.csv
 poetry run python -m scripts.zero_shot_eval --oov-mode assimilate \
-    --output-csv results/zero_shot_excess_ce_assimilate.csv
+    --corpus-dir rebuild_2026-12/corpora_clean_v7 \
+    --checkpoint-dir checkpoints_v7 --snippet-dir data/perception_clean \
+    --output-csv results/v7_full_assimilate.csv
 
-# 5. Character-trigram baseline (same matrix, simpler model)
-poetry run python -m scripts.ngram_baseline
-
-# 6. Validity battery (exit 0 only if every check passes)
-poetry run python -m scripts.validate_method
+# 6. Character-trigram baseline & validity battery
+poetry run python -m scripts.ngram_baseline \
+    --corpus-dir rebuild_2026-12/corpora_clean_v7
+poetry run python -m scripts.validate_method \
+    --corpus-dir rebuild_2026-12/corpora_clean_v7 \
+    --checkpoint-dir checkpoints_v7 --snippet-dir data/perception_clean
 ```
 
 ### OOV modes (`--oov-mode`)
 
 When a listener model meets a sound absent from its own vocabulary:
 
-- `skip` — score only positions whose next character is in **every** model's
-  vocabulary, so all models are scored on identical positions. Parameter-free;
-  this is the headline metric.
+- `skip` — score only positions whose next character is both in **every**
+  loaded listener model's vocabulary and attested at least `MIN_ATTESTED = 100`
+  times in every listener's training corpus (`scripts/zero_shot_eval.py`), so
+  all listeners are scored on identical target positions for a given text.
+  (Because attestation depends on the `MIN_ATTESTED` threshold and couples
+  across the loaded listener set, changing the listener roster or threshold
+  changes the shared mask; unattested tokens such as prose punctuation still
+  enter input context as `<unk>`.) This is the headline metric.
 - `unk` — score every position, mapping unseen characters to `<unk>`.
 - `assimilate` — replace each unseen character with its nearest in-vocabulary
   segment (`data/assimilation.csv`) before scoring.
@@ -163,8 +228,13 @@ has to have finished first — `make train-bases` covers that for all seven.
 | `fraction_of_positions_scored` | share of positions scored (identical for all listeners of a given text) |
 | `number_of_positions_scored` | that share as a count |
 
-Sort by `excess_cross_entropy`: the three smallest off-diagonal distances are
-the within-branch pairs (az–tr, kk–ky, ug–uz).
+Symmetrizing each unordered pair (averaging both directions) recovers the three
+within-branch sibling pairs (`az–tr`, `kk–ky`, `ug–uz`) as the three smallest
+off-diagonal distances across the published matrices. Directional rows can
+differ in rank (for example, in the historical July `zero_shot_excess_ce_skip.csv`,
+directional `tr→kk` at `1.42` sits ahead of `uz→ug` at `1.50`), so always
+distinguish directional rankings from symmetrized pair distances and name the
+corpus arm (`results/v5_full_skip.csv`, `results/v6_full_skip.csv`, etc.).
 
 Whether two distances differ is a question about their **difference**, and it
 is read from a file that puts an interval on the difference, never from
@@ -218,11 +288,14 @@ slices, and find the branch signal collapse when character order is shuffled.
 
 | Flag | Description | Default |
 |------|-------------|---------|
-| `--lang` | Language code (tr, az, kk, ky, uz, ug, fi) | Required |
+| `--lang` | Language code (`tr`, `az`, `kk`, `ky`, `uz`, `ug`, `fi`, `ru`) | Required |
+| `--corpus-dir` | Directory holding cleaned `oscar_{lang}_ipa.txt` corpora (pass `rebuild_2026-12/corpora_clean_v7` for current `v7`) | `corpora_clean` |
+| `--checkpoint-dir` | Directory for `{lang}_best.pt`, `{lang}_vocab.json`, and `.runrecord.json` | `checkpoints` |
 | `--from-checkpoint` | Source checkpoint for fine-tuning | None (from scratch) |
 | `--freeze-embed` | Freeze the embedding layer during fine-tuning | False |
 | `--epochs` | Training epochs | 3 |
 | `--lr` | Learning rate | 1e-4 |
+| `--seed` | Random seed | 1234 |
 | `--device` | `auto` / `cpu` / `cuda` (`auto` picks cuda when available) | `auto` |
 
 ## Model Architecture
@@ -238,7 +311,7 @@ Single source of truth: the `EMBED_DIM` / `HIDDEN_DIM` / `NUM_LAYERS` /
 
 ## Outputs
 
-- `checkpoints/{lang}_best.pt` + `{lang}_vocab.json` — the 7 base models
+- `checkpoints_v7/{lang}_best.pt` + `{lang}_vocab.json` + `.runrecord.json` — base models (up to 8 training languages; 7 perception languages enter the 7×7 evaluation matrix)
 - `checkpoints/{src}_to_{tgt}*.pt` — transfer fine-tunes (transfer track only)
 - `results/zero_shot_excess_ce_{skip,unk,assimilate}.csv` — eval matrices, each
   written with `_section_scores.json`, `_asymmetry.csv` and `_listeners.csv`

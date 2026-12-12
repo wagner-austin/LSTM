@@ -2,23 +2,81 @@
 
 **Read this before training, evaluating, or citing a number.**
 
-There are three generations of cleaned corpora in this repository. They differ
-in size, in which language binds the equalisation, and in what they record
-about how they were built. Nothing in the directory names says which is
-current, and on 2026-08-28 that cost real time: an HPC3 sweep was built
+There are seven documented generations of cleaned corpora across this
+repository's history (`corpora_clean_2026-02` through `corpora_clean_v7`). They
+differ in size, in which language binds the equalisation ceiling, and in what
+they record about how they were built. Nothing in the directory names alone says
+which is current, and on 2026-08-28 that cost real time: an HPC3 sweep was built
 against the wrong one, because `slurm/train_base.sub` named it and no other
 signal existed.
 
-| directory | equalised budget | binding language | status |
+| directory | equalised ceiling | binding language | status |
 |---|---|---|---|
 | `corpora_clean_2026-02/` | 10,215,670 | Uyghur | **superseded** |
-| `corpora_clean/` | 12,642,807 | Uzbek | **superseded** |
-| `rebuild_2026-08/corpora_clean_v3/` | 11,658,775 | Uzbek | **superseded, and wrong** |
-| `rebuild_2026-09/corpora_clean_v4/` | 11,658,775 | Uzbek | seven languages |
-| `rebuild_2026-09/corpora_clean_v5/` | 11,658,775 | Uzbek | eight, mixed provenance |
-| `rebuild_2026-09/corpora_clean_v6/` | **11,658,775** | **Uzbek** | **CURRENT, eight, fully provenanced** |
+| `corpora_clean/` | 12,642,807 | Uzbek | **superseded** (weakest provenance: no `rules_fingerprint`) |
+| `rebuild_2026-08/corpora_clean_v3/` | 11,658,775 | Uzbek | **superseded, and wrong** (`‹щ› → ɕː` bug; used in 2026-08-16 Tu+11 proceedings manuscript) |
+| `rebuild_2026-09/corpora_clean_v4/` | 11,658,775 | Uzbek | **superseded** (seven languages; `‹щ› → ʃː` fixed; staged on HPC3) |
+| `rebuild_2026-09/corpora_clean_v5/` | 11,658,775 | Uzbek | **superseded** (eight languages, mixed raw provenance) |
+| `rebuild_2026-09/corpora_clean_v6/` | 11,658,775 | Uzbek | **superseded** (eight languages, 2026-09-03 Windows CRLF build under pre-`0.5.10` rules) |
+| `rebuild_2026-12/corpora_clean_v7/` | **11,658,775** | **Uzbek** | **CURRENT** (eight languages, 2026-12-12 Unix LF build under `turkic-translit 0.5.13`) |
 
-## v6 rebuilds all eight from recorded downloads, and five come out identical
+## v7 rebuilds all eight end-to-end under `turkic-translit 0.5.13`
+
+Built 2026-12-12 on Linux with `turkic-translit 0.5.13` (commit
+`d38b21bc46109dee266305b2a77cf84d2585d5da`, `folds_sha256`
+`15cbedbab3d6cb96e6f92f3faf2e9eaf097b008450b0948f7a7a8a4d42084ef4`,
+`symbol_map` `9a3b98c8e1fd3e31ca4e653ec7557073324ddc2e189f184f949d0fbeeca8324d`).
+Every language was freshly streamed from OSCAR-2301 (`--max-lines 10000`,
+`--lid-model lid218e --lid-threshold 0.95`), transliterated with
+`turkic-translit translit --out-ipa` (writing a verified `TransliterationRecord`
+beside every raw IPA file), and cleaned together via `turkic-clean-corpus`. All
+download, transliteration, and cleaning manifests plus `SHA256SUMS.txt` are
+tracked under `rebuild_2026-12/`.
+
+**Important: no LSTM models have been retrained on `v7` yet.** Every evaluation
+CSV currently in `results/` (`v6_full_skip.csv`, `v5_full_skip.csv`,
+`v3_full_skip.csv`, `zero_shot_excess_ce_skip.csv`) belongs to its named earlier
+arm. Always cite results from the exact arm that produced them (for example, on
+the 20 human-rated pairs, `v5` gives human `r = -0.6159, p = 0.0038` and
+genealogy `r = +0.5959, p = 0.0056`, whereas `v6` gives human
+`r = -0.6121, p = 0.0041` and genealogy `r = +0.5414, p = 0.0137`).
+
+**The equalisation ceiling did not move (11,658,775, Uzbek-bound).** Whole-line
+truncation yields a shared upper ceiling rather than identical file lengths
+(`chars_written` span `11,553,129` for `tr` to `11,658,775` for `uz`). All eight
+files exceed `10,000,000` codepoints, so `char_lstm/train.py`'s `10,000,000`-codepoint
+slice gives equal training input length across all eight languages.
+
+| lang | lines_kept | chars_kept | chars_written | lines_written | distinct (+unk) | v7 SHA-256 (LF, first 12) | vs v6 (Windows CRLF) |
+|---|---:|---:|---:|---:|---:|---|---|
+| `az` | 8,474 | 39,304,668 | 11,654,146 | 2,648 | 33 (34) | `d54805af13c5` | **content-identical** (CRLF = `e3dbdaa758d2` = v6) |
+| `fi` | 9,098 | 49,099,341 | 11,653,442 | 2,282 | 30 (31) | `a31a5f46382c` | **content-identical** (CRLF = `643c14c25674` = v6) |
+| `kk` | 8,510 | 43,408,009 | 11,637,399 | 2,389 | 40 (41) | `45cc30f42ca2` | **improved** (`v0.5.12` legacy-font folds `ќ/ѓ/њ/ӊ` + `v0.5.10` `ѳ → f`) |
+| `ky` | 8,663 | 35,581,501 | 11,654,991 | 3,032 | 39 (40) | `7919afc0aec1` | **improved** (raw CRLF = v6; cleaned adds `v0.5.10` `ѳ → f`) |
+| `ru` | 9,602 | 67,483,708 | 11,643,440 | 1,679 | 30 (31) | `a23ecc9a085b` | **improved** (raw CRLF = v6; cleaned adds `v0.5.10` pre-1918 rules, +1,279 tokens) |
+| `tr` | 9,586 | 47,975,541 | 11,553,129 | 2,266 | 30 (31) | `a8e1730faed1` | **content-identical** (CRLF = `a73ad5009674` = v6) |
+| `ug` | 8,278 | 41,386,767 | 11,654,491 | 2,282 | 35 (36) | `aaed90fe6ad0` | **content-identical** (CRLF = `63cd9a8dda95` = v6) |
+| `uz` | 3,154 | 11,658,775 | 11,658,775 | 3,154 | 32 (33) | `58d95a967698` | **content-identical** (CRLF = `35d3d502ffde` = v6) |
+
+- **End-to-end verification:** 7 of 8 orthographic OSCAR-2301 downloads (`az`,
+  `fi`, `ky`, `ru`, `tr`, `ug`, `uz`) match `v6`'s recorded `output_sha256` bit
+  for bit once converted from Unix LF (`\n`) to Windows CRLF (`\r\n`), and 5 of
+  8 cleaned corpora (`az`, `fi`, `tr`, `ug`, `uz`) match `v6`'s cleaned digests
+  bit for bit under CRLF. `kk`'s orthographic pull reflects `v0.5.12` Kazakh
+  legacy-font folding (`10,000 / 10,019` seen vs `10,000 / 10,020` in `v6`).
+- **Purity & known minor quirk:** Zero residue outside `harmonized_emitted`,
+  zero soft hyphens, zero stranded okina, zero Arabic presentation forms, zero
+  digits, and zero `ɕ` in all seven non-Russian languages (`ru` intentionally
+  retains palatalized `ɕː`). `oscar_fi_ipa.txt` contains 13 occurrences of `\`
+  (`U+005C`, 0.0001%, identical to `v6`, well below `MIN_ATTESTED = 100`)
+  because `fi_ipa.rules` line 99 uses the ICU escape `\' > ʔ ;`.
+- **Perception snippets & letter rates:** All seven `data/perception/` and
+  `data/perception_clean/` files were regenerated structure-verbatim with
+  `turkic-translit 0.5.13` (fixing the remaining 0.5.1 Uzbek `yoʻ`/`ba’zi` seam
+  bugs and Kazakh `я` ASCII-`a` bugs), and `data/training_letter_rates.json`
+  profiles `rebuild_2026-12/corpora_clean_v7/`.
+
+## Historical record: v6 rebuilt all eight from recorded downloads (2026-09-03)
 
 Built 2026-09-03. Every language re-downloaded from OSCAR-2301 with the
 parameters its own manifest records, then transliterated and cleaned with
@@ -35,14 +93,16 @@ generation running.
 |---|---|---|
 | az | 6,987 / 10,000 (69.9%) | identical |
 | ky | 7,317 / 10,000 (73.2%) | identical |
-| uz | 7,270 / 7,708 (72.7%) | identical |
+| uz | 7,270 / 7,708 (94.3%) | identical |
 | ug | 4,821 / 10,000 (48.2%) | identical |
 | ru | built the same day | identical |
 | **fi** | **0 / 10,000** | **CHANGED** |
 | **tr** | **1 / 10,000** | **CHANGED** |
 | **kk** | **10 / 10,000** | **CHANGED** |
 
-Two things in that table correct what this file said earlier on 2026-09-03.
+Two things in that table correct what this file said earlier on 2026-09-03
+(and the Uzbek percentage was corrected on 2026-12-12 from an erroneous `72.7%`
+that had divided 7,270 by 10,000 instead of 7,708).
 
 **Kazakh was not the only unreproducible archive.** Finnish and Turkish are
 too, and by the same margin: near-zero line overlap with a fresh download
@@ -52,7 +112,7 @@ cannot see this, because all three archives have exactly the 10,000 lines
 their manifests claim.
 
 **Normalisation does not reach the cleaned corpora at all.** The four
-languages whose raw text differs by 27 to 52 percent of lines produce
+languages whose raw text differs by 5.7 to 51.8 percent of lines produce
 cleaned corpora that are byte-identical. That difference is the format
 characters `3bfd89e` began stripping on 2026-08-14, and the cleaner's
 filtering absorbs it completely. So the earlier expectation here, that
@@ -64,11 +124,12 @@ Five languages reproduce bit for bit through a fresh download, which is
 strong evidence the pipeline is sound end to end; three archives were never
 reproducible samples, which is a property of those three files.
 
-**Only fi, tr and kk were retrained on v6.** The other five corpora are
-byte-identical, and training on this stack reproduces bitwise (see the
-personal wiki, `seeded-lstm-training-reproduces-bitwise-on-one-card`), so
-retraining them would spend three hours reproducing checkpoints that
-already exist.
+**Only fi, tr and kk were retrained on v6.** The other five cleaned corpora
+were byte-identical to v5, so their existing checkpoints were reused rather
+than retrained (one Turkish repeat on one RTX 3090 Ti reproduced bitwise from
+seed 1234 — see `seeded-lstm-training-reproduces-bitwise-on-one-card` in the
+personal wiki — though reusing an existing checkpoint on identical input does
+not by itself prove cross-language or cross-hardware determinism).
 
 ## v5 is v4 plus Russian, and the seven are byte-identical
 
@@ -96,13 +157,15 @@ seven cleaned files in v5 are byte-identical to their v4 counterparts:
 
 That is a property of the design, not luck, and it was the reason to clean
 all eight together rather than Russian alone. `truncate_to_budget` keeps
-whole lines from the start, and the budget is the smallest `chars_kept` in
-the set. Russian kept 11,642,181 characters after cleaning, above Uzbek's
-11,658,775 before truncation, so Uzbek still binds and every other corpus
-is cut at the same place it was before. Had Russian come in BELOW that, it
-would have rebound the budget and re-truncated all eight, invalidating the
-seven checkpoints trained on v4. Running the eight together is what turns
-that risk into a digest comparison.
+whole lines from the start up to the smallest pre-truncation `chars_kept` in
+the set. Russian kept **67,470,196** characters after cleaning — well above
+Uzbek's pre-truncation minimum of **11,658,775** — so Uzbek still binds the
+ceiling and Russian's whole-line truncated output lands at `chars_written =
+11,642,181` (corrected 2026-12-12; an earlier draft misstated `11,642,181` as
+being above `11,658,775` by confusing `chars_written` with `chars_kept`). Had
+Russian's `chars_kept` come in below Uzbek's, it would have rebound the ceiling
+and re-truncated all eight, invalidating the seven checkpoints trained on v4.
+Running the eight together is what turns that risk into a digest comparison.
 
 The seven v4 checkpoints therefore remain valid against v5's files. Only
 `ru_best.pt` had to be trained.
@@ -203,42 +266,47 @@ rule files is the ‹щ› line, and new-rules was checked against
 old-rules-then-substitute over 2,944 exhaustive probes per language with
 zero mismatches.
 
-## Use `rebuild_2026-09/corpora_clean_v6/`
+## Use `rebuild_2026-12/corpora_clean_v7/` (historical v6 notes below)
 
-It is the only generation in which every language carries a manifest pinning
-its own `output_sha256` and naming the normaliser that shaped it. Train and
-evaluate from it; cite numbers from the arm that produced them, not from the
-newest arm.
+Use `rebuild_2026-12/corpora_clean_v7/` for new training and journal-paper
+experiments (see the v7 section at the top of this file). Historical `v6`
+evaluation notes from 2026-09-03 are retained below for arm attribution:
 
-- The equalised budget it reports, 11,658,775 characters with Uzbek binding,
-  is the same one `overleaf-tu-paper/LM_MI_LSA_template.tex` states, and every
-  language's `chars_written` matches its file exactly. The budget has not
-  moved since v3, so the paper's corpus sentence is still true of v6.
-- Checkpoints: `checkpoints_v6/` holds the three bases retrained on it (fi,
-  kk, tr — the three whose cleaned corpora changed), and
-  `checkpoints_v6_matrix/` holds the seven perception languages assembled for
-  the 7x7 evaluation. Russian is a base, not a matrix member: no human
-  intelligibility ratings were collected for it, so it has no row or column to
-  score against.
-- Evaluation output: `results/v6_full_skip.csv` and
-  `results/v6_full_skip_asymmetry.csv`.
+- The equalised ceiling (`11,658,775` characters, Uzbek binding) has not moved
+  since `v3`; whole-line truncation yields slightly varying `chars_written`
+  (`11,553,129`–`11,658,775`), while `char_lstm/train.py` reads the first
+  `10,000,000` codepoints of every file.
+- Historical `v6` checkpoints (note: model `.pt` binaries are gitignored and
+  not tracked in this repository; RunRecord sidecars stay tracked):
+  `checkpoints_v6/` held the three bases retrained on `v6` (`fi`, `kk`, `tr`),
+  and `checkpoints_v6_matrix/` assembled the seven perception languages for
+  `results/v6_full_skip.csv` and `results/v6_full_skip_asymmetry.csv`. Russian
+  is a base training control, not a perception-matrix member.
 
-**The three superseded generations are not interchangeable with it, and the
-difference is not cosmetic.** v3 and everything before it transcribe ‹щ› as
-ɕː in Kazakh, Kyrgyz and Uzbek-Cyrillic, which is a segment no evaluation
-snippet contains; correcting it to ʃː in v4 moved Kyrgyz-as-reader by 0.22
-and removed roughly two thirds of one of the draft's reported asymmetries.
-Numbers computed on v3 and numbers computed on v4 or later are not
-subtractable. The personal wiki records the measurement at
+**The earlier generations are not interchangeable with `v4`–`v7`, and the
+difference is not cosmetic.** `v3` and everything before it transcribe ‹щ› as
+`ɕː` in Kazakh, Kyrgyz and Uzbek-Cyrillic, a segment no evaluation snippet
+contains; correcting it to `ʃː` moved Kyrgyz-as-reader by `−0.2197` on the
+`v3 → v5` comparison and moved the `ky↔az` directional asymmetry from
+**resolved to unresolved** (point difference `−0.0918`, 95% bootstrap interval
+`[−0.2508, +0.0714]`, which contains zero; corrected 2026-12-12 from an earlier
+retracted "removed roughly two thirds" phrasing). Numbers computed on `v3` and
+numbers computed on `v4` or later are not subtractable. The personal wiki
+records the measurement at
 `transcription-error-inflated-a-directional-asymmetry`.
 
-**On HPC3 only v3 is staged**, at
-`/pub/wagnera3/LSTM/rebuild_2026-08/corpora_clean_v3`, digest-verified
-against `API/tools/hpc3/runs/turkic-v3-corpus-digests.txt`, and it is what
-`runs/sweep-turkic-bases.json` trains from. That sweep therefore trains the
-uncorrected corpus and its seven members predate Russian. Staging v6 and
-repointing the sweep is open work, not something this file describes as
-done.
+**HPC3 staging status (checked 2026-12-12):**
+- `v3` is staged at `/pub/wagnera3/LSTM/rebuild_2026-08/corpora_clean_v3`
+  (7 files, verified against `API/tools/hpc3/runs/turkic-v3-corpus-digests.txt`;
+  uncorrected `‹щ› → ɕː` generation).
+- `v4` is staged at `/pub/wagnera3/LSTM/rebuild_2026-09/corpora_clean_v4`
+  (7 files, verified against `API/tools/hpc3/runs/turkic-v4-corpus-digests.txt`;
+  `‹щ› → ʃː` fixed).
+- `v7` is staged at `/pub/wagnera3/LSTM/rebuild_2026-12/corpora_clean_v7`
+  (8 cleaned files + `cleaning_manifest.json` + `SHA256SUMS.txt`, mirrored via
+  `wagnera3@access-hpc3.rcic.uci.edu` and verified 9/9 `OK` remotely via
+  `sha256sum -c SHA256SUMS.txt`, alongside all 16 download and transliteration
+  manifests in `orthographic_v7/` and `corpora_raw_v7/`).
 
 ## Why the other two are still here
 
@@ -259,10 +327,13 @@ file is the fix for the confusion.
 
 ## What each one records about how it was built
 
-**v3's transliteration inputs are fully accounted for.** Its
-`cleaning_manifest.json` records eight digests and **all eight match
-`turkic-transliteration` as it stands today**: the seven `*_ipa.rules` files
-by file digest, and `symbol_map` by table digest.
+**Historical note on `v3`'s transliteration inputs (recorded 2026-08-28).**
+`v3`'s `cleaning_manifest.json` records eight digests that matched
+`turkic-transliteration` on 2026-08-28 (prior to `v0.5.10`'s `‹щ› → ʃː`,
+archaic `ѳ → f`, and LF-normalized `rule_digest` changes): the seven
+`*_ipa.rules` files by raw file digest, and `symbol_map` by parsed-table JSON
+digest. Current `turkic-translit 0.5.13` computes LF-normalized rule digests
+recorded in `rebuild_2026-12/corpora_clean_v7/cleaning_manifest.json`.
 
 `symbol_map` is worth a note, because it is easy to check wrongly. It is
 **not** the SHA-256 of `symbol_map.csv`. `corpus/clean.py` hashes the parsed
@@ -273,29 +344,31 @@ encoded = json.dumps([encode_symbol_rule(rule) for rule in rules], ensure_ascii=
 fingerprint["symbol_map"] = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 ```
 
-Its seven siblings *are* file digests, so comparing the CSV's hash and
+Its siblings *are* rule-file digests, so comparing the CSV's raw hash and
 concluding the map has drifted is a mistake someone will make — it was made
 on 2026-08-28. Reproduce it with `read_symbol_map()` and the snippet above;
-18 rows currently hash to `9a3b98c8…`, which is what v3 records.
+18 rows hash to `9a3b98c8…` in both `v3` and `v7`.
 
 **`corpora_clean/` records no rule digests at all**, so there is nothing to
 check and no way to ask what produced it. That is the real provenance gap
-among the three.
+among the earlier generations.
 
-**`corpora_clean_2026-02/` has an open item that is the author's, not a
-tooling bug.** `tu-proceedings-datasets-section.tex` states that the script
-which produced it "is not in either repository", and that it used the
-`lid218e` classifier which was never wired into the released package. That
-concerns the raw-corpus language filtering, upstream of cleaning. Whether it
-also applies to `corpora_raw_v3` is **not established here** — do not assume
-either way.
+**`corpora_clean_2026-02/` provenance note.** The archived
+`tu-proceedings-datasets-section.tex` originally noted that the February 2026
+download script was not in either repository and that `lid218e` had not yet
+been wired into the released package. That gap was closed in subsequent
+`turkic-translit` releases (`--lid-model lid218e` is now built into
+`turkic-download-corpus` with SHA-256-verified mirror downloads in `0.5.13`),
+though the February 2026 raw pull itself remains unreproducible from source.
 
 One thing checked and cleared: the 2026-08-12 fix merging the `U+02A6`
-ligature into `t͡s` for Kyrgyz landed before every corpus here. Zero
-`U+02A6` in any Kyrgyz file; 19,421 merged forms in v3.
+ligature into `t͡s` for Kyrgyz landed before `v3`–`v7`. Zero `U+02A6` in any
+Kyrgyz file; 19,421 merged forms in `v3`.
 
 ## Where corpora come from
 
-`~/PROJECTS/turkic-transliteration` is the **engine**, not a corpus store —
-`src/turkic_translit/rules/*.rules` plus the cleaner. Its `data/` is empty.
-The corpora are that engine's output over OSCAR text and live **here**.
+`github.com/wagner-austin/turkic_transliteration` (checked out locally at
+`~/PROJECTS/turkic_transliteration`; historically `turkic-transliteration` on
+Windows) is the **engine**, not a corpus store — `src/turkic_translit/rules/*.rules`
+plus the downloader and cleaner. Its `data/` is empty. The corpora are that
+engine's output over OSCAR-2301 text and live **here**.
