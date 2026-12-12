@@ -1,86 +1,115 @@
 {
-  "description": "IPA-transliterated perception snippets used for zero-shot CE evaluation in the SCiL 2026 v2 paper. Source files renamed from transliteration_{lang}_ipa_{timestamp}.txt to perception_{lang}.txt to match scripts.zero_shot_eval default template.",
-  "produced_by": "Moldir Baidildinova",
+  "description": "IPA-transliterated perception snippets used for zero-shot CE evaluation. Raw IPA files in data/perception/ are regenerated from the canonical orthographic sources (data/perception_sources/source_{az,kk,ky,tr,ug,uz}.txt and data/perception/perception_fi_source.txt) under the structure-verbatim discipline (language names, TEXT headers, bilingual subtitles, 1..5 section markers, and blank lines kept untransliterated; passage lines normalised, folded, and transliterated via turkic-translit). Symbol-harmonised evaluation files in data/perception_clean/ are written by turkic-clean-corpus --harmonize-dir.",
+  "produced_by": "Moldir Baidildinova (orthographic Turkic sources & initial 0.3.x IPA); Austin Wagner (Finnish source & pipeline regenerations)",
   "received_at": "2026-05-14",
-  "source_dir": "C:\\Users\\Test\\Downloads\\ipa_human_experiments",
-  "producing_tool": {
-    "name": "turkic-translit",
-    "version_range": "0.3.2 - 0.3.6",
-    "version_likely": "0.3.6",
-    "determined": "2026-08-12, forensically rather than from a record",
-    "how": "Released rule files were compared against the transcriptions. Every release from 0.3.2 to 0.3.6 is indistinguishable on the discriminating mappings (kk у > u, ky ж > ʒ, ky ц > ʦ) and all are inconsistent with 0.3.7 and later, which map kk у > w. 0.3.6 was the current release on the generation date, so it is the likely one, but the range is what the evidence proves. Ask Moldir to confirm the exact version and whether she installed from PyPI or used the web interface.",
-    "rule_sha256": {
-      "az_ipa.rules": "4b36a64e0af655f23ab1384985a3b9158fbe675bb14458803ba1ca2b15f39c23",
-      "kk_ipa.rules": "fc95ce0baa23985c32aabf01cc0064cd528df9ce048b41c9c6de3e60e5498b8b",
-      "ky_ipa.rules": "508e0c00d7021f3d161b7dfc2f744b3d8eb981a3b041b7dc7ce3ab00095ecda8",
-      "tr_ipa.rules": "55e6dcad9a66cb9f8bfa25f60757e1314b7ea07e9e22168912d20684037d22b4",
-      "ug_ipa.rules": "0d26e03fd82dfaa9a2a20df233710ba4e3b219b161a41c329724bc6feee67d74",
-      "uz_ipa.rules": "e1ea5e776d49ec7c0f6daf3c99698dbdb5b9b95fb67e74b8f88472edb2a2d787"
+  "source_dir": "data/perception_sources/ (six Turkic .docx & source_*.txt) and data/perception/perception_fi_source.txt",
+  "current_generation": {
+    "regenerated_at": "2026-12-12",
+    "producing_tool": {
+      "name": "turkic-translit",
+      "version": "0.5.13",
+      "git_commit": "d38b21bc46109dee266305b2a77cf84d2585d5da"
     },
-    "note": "Hashes are of the 0.3.6 rule files, recorded so a future reader can check a regenerated file against the one that produced these numbers instead of deducing the version again. The version alone would not be enough: the repository and the published release disagreed during this period."
+    "folds_sha256": "15cbedbab3d6cb96e6f92f3faf2e9eaf097b008450b0948f7a7a8a4d42084ef4",
+    "rules_fingerprint": {
+      "az_ipa.rules": "9f02f13c0f10422d19526ccb341221646294a30695d3c0b4664a0625c80b45d3",
+      "fi_ipa.rules": "e79d45c4ac2316bfe0d39bc7ddd32b15ecdb52b85fdca1044b27045d39eeed27",
+      "kk_ipa.rules": "b1bf67e9f6a6d42817cad90fbc6f65b24b17b01800de3f89537cd677d500854b",
+      "ky_ipa.rules": "99c67d6ba7fcf722acef487adb8fc48443a6a0b6762d7bc0e2cda68f61869449",
+      "tr_ipa.rules": "29ef747111224b1a4bdd0f4e1e61da10f0ce9f3342dd157bc31f87293f223de1",
+      "ug_ipa.rules": "9112bdccddbffa65de7987a7d0bb5044c8f05c5d8c4fa75040f6c2b20fd84f02",
+      "uz_ipa.rules": "7c8ca88adefd45e7efb60c8d10570f6e8708a2c09a1e4c2d5e79f71b053aa5b8",
+      "symbol_map": "9a3b98c8e1fd3e31ca4e653ec7557073324ddc2e189f184f949d0fbeeca8324d"
+    },
+    "note": "All seven languages regenerated structure-verbatim from canonical orthographic sources with turkic-translit 0.5.13 (normalize_source_line + to_ipa) and harmonised into data/perception_clean/ via turkic-clean-corpus --harmonize-dir. Fixes the remaining 0.5.1 Uzbek seam bugs (jɔ‘ldan -> joldan, jɔ‘lni -> jolni, jɔ‘llarda -> jollarda, jɔ‘lda -> jolda, ba’zi -> baʔzi, ta’sir -> taʔsir), Kazakh я ASCII-a bugs (ɑjaq -> ɑjɑq, sijaqtə -> sijɑqtə, bɑjau -> bɑjɑw), and zero-width/format characters. Verified by tests/test_perception_files.py (20 sections for az/fi/kk/ky/tr/ug, 19 for uz; zero title text in scored passages)."
+  },
+  "historical_initial_receipt_2026_05_14": {
+    "source_dir_historical": "C:\\Users\\Test\\Downloads\\ipa_human_experiments",
+    "producing_tool": {
+      "name": "turkic-translit",
+      "version_range": "0.3.2 - 0.3.6",
+      "version_likely": "0.3.6",
+      "determined": "2026-08-12, forensically rather than from a record",
+      "how": "Released rule files were compared against the initial 2026-05-14 transcriptions. Every release from 0.3.2 to 0.3.6 is indistinguishable on the discriminating mappings (kk у > u, ky ж > ʒ, ky ц > ʦ) and all are inconsistent with 0.3.7 and later, which map kk у > w.",
+      "rule_sha256": {
+        "az_ipa.rules": "4b36a64e0af655f23ab1384985a3b9158fbe675bb14458803ba1ca2b15f39c23",
+        "kk_ipa.rules": "fc95ce0baa23985c32aabf01cc0064cd528df9ce048b41c9c6de3e60e5498b8b",
+        "ky_ipa.rules": "508e0c00d7021f3d161b7dfc2f744b3d8eb981a3b041b7dc7ce3ab00095ecda8",
+        "tr_ipa.rules": "55e6dcad9a66cb9f8bfa25f60757e1314b7ea07e9e22168912d20684037d22b4",
+        "ug_ipa.rules": "0d26e03fd82dfaa9a2a20df233710ba4e3b219b161a41c329724bc6feee67d74",
+        "uz_ipa.rules": "e1ea5e776d49ec7c0f6daf3c99698dbdb5b9b95fb67e74b8f88472edb2a2d787"
+      },
+      "note": "Historical hashes of the 0.3.6 rule files preserved for archival traceability."
+    }
   },
   "files": {
     "perception_az.txt": {
       "original_name": "transliteration_az_ipa_20260515_023905.txt",
+      "source_file": "data/perception_sources/source_az.txt",
       "language": "Azerbaijani",
-      "current_rules_agree": true
+      "sections": 20,
+      "raw_ipa_sha256": "b97daf4ee32e1f671ce6e696deb75c48a8fcabac775ee03aa5e7c6d11ac59453",
+      "clean_ipa_sha256": "328aadc5ce7dae7c2aa94dc38ed016a34f1bdba3b9a127471b7413242a09e694"
     },
     "perception_kk.txt": {
       "original_name": "transliteration_kk_ipa_20260515_023525.txt",
+      "source_file": "data/perception_sources/source_kk.txt",
       "language": "Kazakh",
-      "current_rules_agree": true,
-      "regenerated": "2026-08-12, from the orthographic source in data/perception_sources with turkic-translit 0.5.1, structure verbatim, passage lines only. Diff against the file replaced: 67 tokens changed, all Cyrillic u next to a vowel becoming the glide w; nothing else moved.",
-      "rule_sha256": {
-        "kk_ipa.rules": "60166a18d3b1ebfe89c993cfcea2373cbdb297a356ca658ac6b3cd507d1816cd"
-      }
+      "sections": 20,
+      "raw_ipa_sha256": "4b07896ddd49dcb93be97cf9f6570ba931032ef071469e6014f889bce152f996",
+      "clean_ipa_sha256": "4b07896ddd49dcb93be97cf9f6570ba931032ef071469e6014f889bce152f996",
+      "historical_note": "Previously regenerated 2026-08-12 with 0.5.1 (67 u->w glide tokens); regenerated 2026-12-12 with 0.5.13 fixing remaining я ASCII-a tokens (ɑjaq -> ɑjɑq, sijaqtə -> sijɑqtə, bɑjau -> bɑjɑw)."
     },
     "perception_ky.txt": {
       "original_name": "transliteration_ky_ipa_20260515_023828.txt",
+      "source_file": "data/perception_sources/source_ky.txt",
       "language": "Kyrgyz",
-      "current_rules_agree": true,
-      "regenerated": "2026-08-12, from the orthographic source in data/perception_sources with turkic-translit 0.5.1, structure verbatim, passage lines only. Diff against the file replaced: 138 tokens changed, all the affricate corrections: bare fricative to d-tie-zh for zhe, ligature to tie bar for che; nothing else moved.",
-      "rule_sha256": {
-        "ky_ipa.rules": "869eafa51db3d877ddecd12c674380bbae93ee3f55e5a135aaea6e80730e000b"
-      }
+      "sections": 20,
+      "raw_ipa_sha256": "00309c9f5aac7ef0319604425a1167963cf1696cb5b7e965f3403d4bff591292",
+      "clean_ipa_sha256": "00309c9f5aac7ef0319604425a1167963cf1696cb5b7e965f3403d4bff591292",
+      "historical_note": "Previously regenerated 2026-08-12 with 0.5.1 (138 affricate tokens); regenerated 2026-12-12 with 0.5.13 structure-verbatim."
     },
     "perception_tr.txt": {
       "original_name": "transliteration_tr_ipa_20260515_023704.txt",
+      "source_file": "data/perception_sources/source_tr.txt",
       "language": "Turkish",
-      "current_rules_agree": true,
-      "note": "The soft-g defect fixed in 0.4.0 could have left a length mark with no vowel before it. Checked 2026-08-12: all 64 length marks in this file follow a vowel, so no site in this text was affected."
+      "sections": 20,
+      "raw_ipa_sha256": "f5270b41c987f8a435987f68e5ba3e2c3bc559b02fe8ad2c19eb017f2b30e71d",
+      "clean_ipa_sha256": "18268fcdd9d4eae013eb4b12105c0b117b0633ab998d4baaef56fdfdfbfd5719",
+      "historical_note": "The soft-g defect fixed in 0.4.0 did not affect any site in this text (all 64 length marks followed a vowel, checked 2026-08-12). Regenerated 2026-12-12 with 0.5.13 structure-verbatim."
     },
     "perception_ug.txt": {
       "original_name": "transliteration_ug_ipa_20260515_023625.txt",
+      "source_file": "data/perception_sources/source_ug.txt",
       "language": "Uyghur",
-      "current_rules_agree": true,
-      "note": "Four Arabic characters were unmapped in 0.3.6 and would have passed through untransliterated. Checked 2026-08-12: none occurs in this file."
+      "sections": 20,
+      "raw_ipa_sha256": "1b8fd8fbac4cdf781c16ea472bac5b3d68933805a356f22b2202c1d6feb14f43",
+      "clean_ipa_sha256": "516c3505e55c750dfe62c13164e24b628a08f09a2be41cabc7f8d1bc67d36f98",
+      "historical_note": "Four Arabic characters unmapped in 0.3.6 did not occur in this file (checked 2026-08-12). Regenerated 2026-12-12 with 0.5.13 structure-verbatim (preserving bilingual titles untransliterated and stripping format characters on passage lines)."
     },
     "perception_uz.txt": {
       "original_name": "transliteration_uz_ipa_20260515_023737.txt",
+      "source_file": "data/perception_sources/source_uz.txt",
       "language": "Uzbek",
-      "current_rules_agree": true,
-      "regenerated": "2026-08-12, from the orthographic source in data/perception_sources with turkic-translit 0.5.1, structure verbatim, passage lines only. Diff against the file replaced: 33 tokens changed, all jo to j-open-o for <yo>; nothing else moved.",
-      "rule_sha256": {
-        "uz_ipa.rules": "a7301f5c4dd0396aeea3b7e5a4493a00bbbf4dc6d464c97f80e5710e2b9c72b7"
-      }
+      "sections": 19,
+      "raw_ipa_sha256": "921fc4cfaec5d4d299c699a0f4cc62a391e50ae17368518d70afa4c91861da6d",
+      "clean_ipa_sha256": "921fc4cfaec5d4d299c699a0f4cc62a391e50ae17368518d70afa4c91861da6d",
+      "historical_note": "Previously regenerated 2026-08-12 with 0.5.1 (33 jo->jɔ tokens); regenerated 2026-12-12 with 0.5.13 fixing the yoʻ/oʻ seam bugs (jɔ‘ldan -> joldan, jɔ‘lni -> jolni, jɔ‘llarda -> jollarda, jɔ‘lda -> jolda) and tutuq belgisi (ba’zi -> baʔzi, ta’sir -> taʔsir)."
     },
     "perception_fi.txt": {
-      "source_file": "perception_fi_source.txt",
+      "source_file": "data/perception/perception_fi_source.txt",
       "language": "Finnish",
-      "produced_by": "Austin Wagner (2026-06-30, regenerated 2026-08-12), IPA rendered via turkic_translit.core.to_ipa with fi_ipa.rules; passage lines only",
-      "current_rules_agree": true,
-      "rule_sha256": {
-        "fi_ipa.rules": "4eb3ce8dc71b0b77111b3e56f8dc995ae6b8b2486c54d327e8e90215912217db"
-      }
+      "sections": 20,
+      "produced_by": "Austin Wagner (2026-06-30; native-speaker reviewed & regenerated 2026-08-12; verified byte-identical under 0.5.13 on 2026-12-12)",
+      "raw_ipa_sha256": "d85b16a2f4fa93638fc9876ab6811221ddbbbc3219df1434d7a8fbbeecee60dd",
+      "clean_ipa_sha256": "d85b16a2f4fa93638fc9876ab6811221ddbbbc3219df1434d7a8fbbeecee60dd"
     }
   },
   "notes": [
-    "perception_fi.txt was added 2026-06-30 to enable Turkic-listener-scoring-Finnish-target excess-CE runs. The 20 parallel passages (4 texts x 5 sub-passages, matching the six Turkic sets) were translated into Finnish at B2 register from the source content shared across the Turkic set, saved as perception_fi_source.txt, and transliterated via turkic_translit.core.to_ipa. Reviewed 2026-08-12 against the six native-speaker-checked parallel translations (author-side review, not a native read): no meaning divergences found in the 20 passages, and a numeral audit across all seven versions found zero disagreements; see docs/finnish-translation-review-2026-08-12.md. Reviewed by a native Finnish speaker 2026-08-12: one agreement error and six unnatural phrasings corrected in the source, IPA regenerated and re-harmonised the same day; the Finnish passages now carry the same review level as the Turkic translations.",
-    "perception_uz.txt has 19 passages, not 20: TEXT 2 ('Catching a cold') passage 5 was deliberately excluded by Moldir because its audio recording was removed due to speaker disfluency (confirmed 2026-06-12). The model eval correctly scores the 19 passages that human listeners actually heard; do NOT reconstruct the missing passage.",
-    "Each file contains multiple TEXT N sections separated by headers and 1..5 section markers; these constitute under 5 percent of total chars and are kept as-is so all seven files share the same metadata pattern.",
-    "Char inventory check at receipt: 41-60 unique chars per file, zero Cyrillic leak across all six original Turkic files, Uyghur contains 51 Arabic-script punctuation chars (Arabic comma/question/semicolon) preserved from source orthography. Finnish file inventory: 38 unique chars, all in Suomi et al. 2008 broad phonemic inventory. SCOPE, added 2026-08-12: this check tested for Cyrillic and for the size of the inventory. It cannot see a character that is legal IPA but the wrong value for the letter that produced it, which is what all three superseded entries above are, so it is not evidence that a file is current.",
-    "perception_fi.txt was regenerated 2026-08-12. The original passed the whole source file through to_ipa, headers included, and Finnish rules write x as ks, so TEXT became tekst. The evaluator strips title lines matching text or txt, so the Finnish titles were not stripped and were appended to the last passage of the preceding text; 3 of 20 sections were scored with a title attached, about 58 characters of 4333. Only passage lines are transliterated now: the language name, the TEXT headers, the numeric markers and the blank lines are copied verbatim. The header pattern in zero_shot_eval.py was also widened to recognise tekst, and tests/test_perception_files.py asserts against the real files that every language yields its expected section count, that all four title lines are recognised, and that no title survives into a scored section.",
-    "Regeneration status, 2026-08-12: three of the seven files were produced by rules since corrected, and the entries above say which and by how much. Regenerating them needs the orthographic sources, which this repository does not hold for the six Turkic languages; only perception_fi_source.txt is here. Until those sources are available the rules cannot be checked against the data at all, which is the gap that let these three go unnoticed. Asking Moldir for the six orthographic originals is what closes it, after which a test can regenerate each file and assert byte-identity.",
-    "2026-08-12: kk, ky and uz regenerated from their orthographic sources with 0.5.1; training corpora rebuilt the same day with the same rules (rebuild_2026-08, budget 12,642,807 chars set by uz). The train/eval consistency guard now covers all seven languages with no exemptions."
+    "perception_fi.txt was added 2026-06-30 to enable Turkic-listener-scoring-Finnish-target excess-CE runs. The 20 parallel passages (4 texts x 5 sub-passages, matching the six Turkic sets) were translated into Finnish at B2 register from the source content shared across the Turkic set, saved as perception_fi_source.txt, and transliterated via turkic_translit.core.to_ipa. Reviewed 2026-08-12 against the six native-speaker-checked parallel translations and reviewed by a native Finnish speaker the same day: one agreement error and six unnatural phrasings corrected in the source, IPA regenerated and re-harmonised the same day (see docs/finnish-translation-review-2026-08-12.md).",
+    "perception_uz.txt has 19 passages, not 20: TEXT 2 ('Catching a cold') passage 5 was deliberately excluded by Moldir because its audio recording was removed due to speaker disfluency (confirmed 2026-06-12). The model eval scores the 19 passages that human listeners actually heard; do NOT reconstruct the missing passage.",
+    "Each file contains multiple TEXT N sections separated by headers, optional bilingual titles (ug, uz), and 1..5 section markers. Structure lines are kept untransliterated; scripts/zero_shot_eval.py parse_sections drops structure lines and scores only the 20 (19 for uz) passages, enforced by tests/test_perception_files.py.",
+    "Intentional harmonization policy: turkic-clean-corpus --harmonize-dir applies only symbol_map.csv to data/perception/ -> data/perception_clean/ and intentionally preserves standard prose punctuation (., , ? ! - : ; –) while training-corpus cleaning (turkic-clean-corpus --input-dir) replaces punctuation and digits with spaces. Zero stray orthographic quote/apostrophe/format artifacts (U+02BB, U+2018, U+2019, U+00AD) remain in data/perception_clean/.",
+    "Source-file quirks preserved verbatim in data/perception_sources/ (not silently edited in Moldir's originals): source_kk.txt line 25 begins with Latin C ('Cуық') and source_uz.txt line 33 contains one Turkish dotless ı ('qoidası'). Under --oov-mode skip, characters outside the shared attested listener vocabularies (prose punctuation plus those two source-text characters) are excluded as scored next-character targets, though they still enter the model's input context mapped to <unk>."
   ]
 }
