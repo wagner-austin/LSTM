@@ -37,6 +37,12 @@ produced.
 CORPUS_TEMPLATE = "oscar_{lang}_ipa.txt"
 SNIPPET_TEMPLATE = "perception_{lang}.txt"
 
+DEFAULT_CORPUS_DIR = Path("rebuild_2026-12/corpora_clean_v7")
+"""Default cleaned corpus generation directory for training and evaluation."""
+
+DEFAULT_CHECKPOINT_DIR = Path("checkpoints_v7")
+"""Default checkpoint directory paired with :data:`DEFAULT_CORPUS_DIR`."""
+
 
 def corpus_file(corpus_dir: Path, lang: str) -> Path:
     """Path of one language's corpus inside a corpus directory.

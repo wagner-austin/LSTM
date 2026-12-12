@@ -32,6 +32,12 @@ from char_lstm._console import (
     log_subheader,
 )
 from char_lstm._types import ResumePayload, _get_resume_load, _get_torch_load
+from char_lstm.corpora import (
+    DEFAULT_CHECKPOINT_DIR as _DEFAULT_CHECKPOINT_DIR,
+)
+from char_lstm.corpora import (
+    DEFAULT_CORPUS_DIR as _DEFAULT_CORPUS_DIR,
+)
 from char_lstm.corpora import corpus_file
 from char_lstm.data import CharDataset, build_vocab_with_unk, load_vocab_json, save_vocab_json
 from char_lstm.model import CharLSTM
@@ -208,8 +214,8 @@ LANGUAGES: dict[str, str] = {
     "ru": "Russian",
 }
 
-DEFAULT_CORPUS_DIR = "corpora_clean"
-DEFAULT_CHECKPOINT_DIR = "checkpoints"
+DEFAULT_CORPUS_DIR = _DEFAULT_CORPUS_DIR.as_posix()
+DEFAULT_CHECKPOINT_DIR = _DEFAULT_CHECKPOINT_DIR.as_posix()
 
 
 class CheckpointData(TypedDict):
